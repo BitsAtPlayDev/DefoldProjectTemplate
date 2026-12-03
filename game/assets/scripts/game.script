@@ -1,0 +1,90 @@
+--
+-- game.script
+--
+lout("game script loaded")
+
+------------------------------------------------------------------------------- debug
+local SHOW_GAME_AREA = true -- set to false to hide the outline
+
+local GAME_W = sys.get_config_int("display.width")
+local GAME_H = sys.get_config_int("display.height")
+local YELLOW = vmath.vector4(1, 1, 0, 1)
+
+-- outline the game area; debug lines last one frame, so call this every update
+local function draw_game_area()
+	-- inset by one unit so the edges aren't clipped when the window fits exactly
+	local corners = {
+		vmath.vector3(1, 1, 0),
+		vmath.vector3(GAME_W - 1, 1, 0),
+		vmath.vector3(GAME_W - 1, GAME_H - 1, 0),
+		vmath.vector3(1, GAME_H - 1, 0),
+	}
+	for i = 1, 4 do
+		msg.post("@render:", "draw_line", { start_point = corners[i], end_point = corners[i % 4 + 1], color = YELLOW })
+	end
+end
+
+------------------------------------------------------------------------------- init
+function init(self)
+	lout("game init " .. msg.url())
+end
+
+------------------------------------------------------------------------------- final
+function final(self)
+	lout("game final")
+end
+
+------------------------------------------------------------------------------- on_input
+function on_input(self, action_id, action)
+	-- Add input-handling code here. The game object this script is attached to
+	-- must have acquired input focus:
+	--
+	--    msg.post(".", "acquire_input_focus")
+	--
+	-- All mapped input bindings will be received. Mouse and touch input will
+	-- be received regardless of where on the screen it happened.
+	-- Learn more: https://defold.com/manuals/input/
+	-- Remove this function if not needed
+end
+
+------------------------------------------------------------------------------- fixed_update
+function fixed_update(self, dt)
+	-- This function is called if 'Fixed Update Frequency' is enabled in the Engine section of game.project
+	-- Can be coupled with fixed updates of the physics simulation if 'Use Fixed Timestep' is enabled in
+	-- Physics section of game.project
+	-- Add update code here
+	-- Learn more: https://defold.com/manuals/script/
+	-- Remove this function if not needed
+end
+
+------------------------------------------------------------------------------- update
+function update(self, dt)
+	if SHOW_GAME_AREA and IS_DEBUG then
+		draw_game_area()
+	end
+
+	-- Add update code here
+	-- Learn more: https://defold.com/manuals/script/
+	-- Remove this function if not needed
+end
+
+------------------------------------------------------------------------------- late_update
+function late_update(self, dt)
+	-- This function is called at the end of update cycle but before render
+	-- Learn more: https://defold.com/manuals/script/
+	-- Remove this function if not needed
+end
+
+------------------------------------------------------------------------------- on_message
+function on_message(self, message_id, message, sender)
+	-- Add message-handling code here
+	-- Learn more: https://defold.com/manuals/message-passing/
+	-- Remove this function if not needed
+end
+
+------------------------------------------------------------------------------- on_reload
+function on_reload(self)
+	-- Add reload-handling code here
+	-- Learn more: https://defold.com/manuals/hot-reload/
+	-- Remove this function if not needed
+end

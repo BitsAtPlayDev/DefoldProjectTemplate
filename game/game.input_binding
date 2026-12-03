@@ -1,0 +1,12 @@
+key_trigger {
+  input: KEY_ESC
+  action: "quick_exit"
+}
+key_trigger {
+  input: KEY_BACKQUOTE
+  action: "toggle_profiler"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_LEFT
+  action: "touch"
+}

@@ -1,0 +1,136 @@
+# Defold project
+
+Created from DefoldProjectTemplate. Verified with engine 1.14.1 on macOS.
+
+## Project layout and conventions
+
+- `main/main.collection` loads `game/game.collection` through a collection factory in `main.script`.
+- `game/game.render_script` defines the globals `lout`, `inspect`, `fmt`, `ffmt`, `IS_EDITOR`
+  and `IS_DEBUG` (needs `script.shared_state = 1`). The user's additions are marked `--[[ DAG ]]`.
+- Log with `lout(...)` rather than `print`.
+- Keep the boilerplate functions in `game/assets/scripts/game.script`; the user wants them
+  there as a starting point. Don't tidy them away.
+- In scripts, keep event functions in the order the engine calls them: `init`, `final`, then
+  `on_input`, `fixed_update`, `update`, `late_update`, `on_message`, `on_reload`. Give each
+  section a `------...--- name` header comment.
+- The camera component in `main/main.collection` (orthographic, auto fit, z -1 to 1) sets the
+  view. Convert clicks with `camera.screen_xy_to_world(action.screen_x, action.screen_y)`.
+- `game.script` outlines the game area in debug builds (`SHOW_GAME_AREA`).
+
+## Compile and run through the editor
+
+The Defold editor must be open with this project. Run these from the project root.
+The port changes when the editor restarts, so read it each time.
+
+```bash
+B="http://127.0.0.1:$(cat .internal/editor.port)"
+```
+
+Compile only:
+
+```bash
+curl -sS -X POST "$B/command/compile"
+```
+
+Compile and run:
+
+```bash
+curl -sS -X POST "$B/command/run"
+```
+
+Both return JSON with `success` and `issues` (message, file and line on errors).
+
+Read the console, including `print` output from the running game:
+
+```bash
+curl -sS "$B/console"
+```
+
+## Screenshot the running game (Automation Bridge)
+
+The Automation Bridge extension (2.7.0, a dependency in `game.project`) works in debug builds only.
+Its server belongs to the running game, not the editor. `POST $B/command/run` returns the
+game's address in `target.url` (also logged as `Engine service started on port <port>`).
+The port can change on each run.
+
+```bash
+G="<target.url>/automation-bridge/v2"
+```
+
+Check that it is up:
+
+```bash
+curl -sS "$G/health"
+```
+
+Take a screenshot. It prints the PNG's path; add a file name to save a copy there:
+
+```bash
+python3 tools/defold.py screenshot
+```
+
+Close the game when finished, since the bridge lets programs control it:
+
+```bash
+python3 tools/defold.py stop
+```
+
+Send input (tried: left click, drag, key tap, key hold, mouse wheel). Bridge coordinates
+start at the top-left, while Lua's `action.y` starts at the bottom.
+
+Other forms, used with the same `client_id` and `session_id` as below:
+`input/drag?x1=200&y1=500&x2=700&y2=150&duration=1`,
+`input/key?keys=%7BKEY_SPACE%7D&hold=1.5`,
+`input/wheel?x=480&y=320&steps=3` (negative steps scroll down).
+
+```bash
+curl -sS -X POST "$G/input/click?x=480&y=100&client_id=claude&session_id=test"
+```
+
+```bash
+curl -sS -X POST "$G/input/key?keys=%7BKEY_SPACE%7D&client_id=claude&session_id=test"
+```
+
+The game only reacts to inputs bound in `game/game.input_binding`. Currently: left mouse
+(`touch`), Esc (`quick_exit`) and backquote (`toggle_profiler`), handled by `main/main.script`.
+Space and the wheel are not bound, so those examples need bindings
+added first. See https://github.com/defold/extension-automation-bridge.
+
+## HTML5
+
+```bash
+curl -sS -X POST "$B/command/build-html5"
+```
+
+The command can also open the build in the user's desktop browser (seen by the user).
+The editor serves it at `$B/html5/`. Real mouse and
+keyboard input works in Claude's built-in browser (confirmed by the user).
+
+- `tools/defold.py` and the Automation Bridge do not work here (the game logs
+  `debug web server is unavailable`). Use the browser for screenshots and input.
+- `print` output goes to the browser console, not the editor console.
+- Claude's built-in browser: drag (release position) and wheel registered, but instant
+  clicks and key taps did not. Events dispatched from JavaScript with a delay between
+  down and up did register (mouse press, Space hold).
+
+## Other endpoints
+
+- `$B/openapi.json`: the endpoints this editor version supports. The API is experimental, so check here if a call fails.
+- `$B/ref?q=go.animate`: search the API docs.
+- `$B/preview/main/main.collection`: PNG of the editor's view of a scene, not of the running game. Save it with `curl -o`.
+
+Known issue: in Brave with Shields on, fullscreen draws the game too large (shifted toward
+the lower right) because the reported screen size is wrong. Turning Shields off for
+localhost fixes it. `web/theme.css` (set as `html5.cssfile`) caps the fullscreen canvas to the
+view to handle this; the user confirmed it fixes fullscreen in Brave.
+
+## Workflow
+
+- Develop and test on the desktop build.
+- Regularly build for HTML5 too and run it in a browser to check it still behaves correctly,
+  not only that it builds: look at the screen, check the console, and try the inputs.
+
+## Rules
+
+- Do not edit anything in `.internal/` or `build/`.
+- Ask before using `/eval` (it runs code inside the editor and needs `.internal/editor.token`). Never print the token.
