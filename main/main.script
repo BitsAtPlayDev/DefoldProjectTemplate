@@ -17,6 +17,11 @@ local KEY_TOGGLE_PROFILER = hash("toggle_profiler")
 function init(self)
 	lout("main init " .. msg.url())
 
+	-- the editor reopens the game at its last window size; put back the game.project size
+	if IS_EDITOR then
+		window.set_size(sys.get_config_int("display.width"), sys.get_config_int("display.height"))
+	end
+
 	msg.post(".", "acquire_input_focus")
 	-- msg.post( "@render:", "set_vsync", { vsync = 0 } )
 
