@@ -10,6 +10,10 @@ width = 960
 height = 640
 high_dpi = 1
 
+[defos]
+view_width = 960
+view_height = 640
+
 [android]
 input_method = HiddenInputField
 
@@ -26,6 +30,7 @@ show_made_with_defold = 0
 [project]
 title = DefoldProjectTemplate
 dependencies#0 = https://github.com/defold/extension-automation-bridge/archive/refs/tags/2.7.0.zip
+dependencies#1 = https://github.com/subsoap/defos/archive/refs/tags/v2.8.7.zip
 
 [input]
 game_binding = /game/game.input_bindingc

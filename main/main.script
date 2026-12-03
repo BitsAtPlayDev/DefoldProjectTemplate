@@ -1,6 +1,21 @@
 --
 -- main.script
 --
+-- Window size and position (desktop), handled by the DefOS extension, no code needed.
+--
+-- The window opens centered, sized by [defos] view_width/view_height in game.project.
+-- Keep those equal to the [display] width and height.
+--
+-- To open it somewhere else while developing, add these two lines to the editor's
+-- Preferences > Engine Arguments (one per line):
+--
+--   --config=defos.view_x=0     left edge of the game view, from the main screen's left
+--   --config=defos.view_y=60    top edge of the game view, from the main screen's top
+--                               (60 leaves room for the menu bar and title bar)
+--
+-- Both are needed; delete them to go back to centered. They apply only to runs from
+-- the editor, so don't put view_x/view_y in game.project, which affects every build.
+--
 lout("main script loaded")
 
 if not _G.IS_DEBUG then
@@ -16,11 +31,6 @@ local KEY_TOGGLE_PROFILER = hash("toggle_profiler")
 ------------------------------------------------------------------------------- init
 function init(self)
 	lout("main init " .. msg.url())
-
-	-- the editor reopens the game at its last window size; put back the game.project size
-	if IS_EDITOR then
-		window.set_size(sys.get_config_int("display.width"), sys.get_config_int("display.height"))
-	end
 
 	msg.post(".", "acquire_input_focus")
 	-- msg.post( "@render:", "set_vsync", { vsync = 0 } )
