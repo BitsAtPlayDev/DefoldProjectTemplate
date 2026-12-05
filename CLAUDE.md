@@ -8,6 +8,11 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.1 on macOS.
 - `game/game.render_script` defines the globals `lout`, `inspect`, `fmt`, `ffmt`, `IS_EDITOR`
   and `IS_DEBUG` (needs `script.shared_state = 1`). The user's additions are marked `--[[ DAG ]]`.
 - Log with `lout(...)` rather than `print`.
+- For events between unrelated objects, use the globals `post_mgr` (`util/post_manager.lua`) and
+  `MSG_ID` (`game/game_message_ids.lua`), also set up in the render script. Add new IDs to that
+  file. Call `post_mgr.add_receiver(MSG_ID.X)` in `init` and `post_mgr.remove_receiver(MSG_ID.X)`
+  in `final`, send with `post_mgr.msg(MSG_ID.X, data)`, and receive in `on_message`. Ordinary
+  `msg.post` is fine between parents and children.
 - Keep the boilerplate functions in `game/assets/scripts/game.script`; the user wants them
   there as a starting point. Don't tidy them away.
 - In scripts, keep event functions in the order the engine calls them: `init`, `final`, then
