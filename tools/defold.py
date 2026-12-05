@@ -3,6 +3,7 @@
 
 Usage: python3 tools/defold.py stop
        python3 tools/defold.py screenshot [output.png]
+       python3 tools/defold.py test
 """
 
 import json
@@ -17,9 +18,9 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def fetch(url, data=None, headers={}):
+def fetch(url, data=None, headers={}, timeout=5):
     request = urllib.request.Request(url, data=data, headers=headers)
-    with urllib.request.urlopen(request, timeout=5) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read().decode()
 
 
@@ -83,6 +84,47 @@ def screenshot(output=None):
         path = shutil.copy(path, output)
     print(path)
 
+def test():
+    """Run the unit tests: build once with the test collection as the main one."""
+    project = ROOT / "game.project"
+    original = project.read_bytes()
+    changed, count = re.subn(rb"(?m)^main_collection *=.*$",
+                             b"main_collection = /test/test.collectionc", original)
+    if count != 1:
+        sys.exit("No main_collection line found in game.project.")
+    try:
+        port = (ROOT / ".internal" / "editor.port").read_text().strip()
+        editor = f"http://127.0.0.1:{port}"
+        fetch(editor + "/console")  # fail early if the editor is not open
+    except (urllib.error.URLError, OSError):
+        sys.exit("Cannot reach the editor. Is it open with this project?")
+    try:
+        project.write_bytes(changed)
+        result = json.loads(fetch(editor + "/command/run?focus=false",
+                                  data=b"", timeout=300))
+    finally:
+        project.write_bytes(original)  # always put the real game back
+    if not result["success"]:
+        sys.exit(f"Build failed: {result['issues']}")
+    # The game closes itself when the tests finish.
+    for _ in range(100):
+        time.sleep(0.2)
+        if not reachable(result["target"]["url"] + "/ping"):
+            break
+    else:
+        stop()
+    time.sleep(0.5)  # let the last lines reach the console
+    output = "\n".join(json.loads(fetch(editor + "/console"))["lines"])
+    start = output.rfind("--- SUMMARY")
+    if start < 0:
+        print("\n".join(output.splitlines()[-20:]))
+        sys.exit("The tests did not finish.")
+    report = output[start:]
+    print(report)
+    if "0 errors" not in report:
+        sys.exit("Tests FAILED.")
+    print("Tests passed.")
+
 
 if __name__ == "__main__":
     args = sys.argv[1:]
@@ -90,5 +132,7 @@ if __name__ == "__main__":
         stop()
     elif args[:1] == ["screenshot"] and len(args) <= 2:
         screenshot(*args[1:])
+    elif args == ["test"]:
+        test()
     else:
         sys.exit(__doc__)

@@ -1,0 +1,13 @@
+--
+-- test.script
+--
+-- Runs the unit tests, then closes the game. Run with: python3 tools/defold.py test
+--
+local deftest = require "deftest.deftest"
+local test_post_manager = require "test.test_post_manager"
+
+------------------------------------------------------------------------------- init
+function init(self)
+	deftest.add(test_post_manager)
+	deftest.run()
+end

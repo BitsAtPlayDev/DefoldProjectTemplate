@@ -107,6 +107,19 @@ The game only reacts to inputs bound in `game/game.input_binding`. Currently: le
 Space and the wheel are not bound, so those examples need bindings
 added first. See https://github.com/defold/extension-automation-bridge.
 
+## Unit tests
+
+DefTest 2.9.0 (Telescope). With the editor open:
+
+```bash
+python3 tools/defold.py test
+```
+
+It points `main_collection` in `game.project` at `test/test.collection` for one build and run,
+then puts it back. To add tests, write `test/test_<name>.lua` like `test/test_post_manager.lua`
+and register it in `test/test.script`. Tests suit Lua modules; check scripts, drawing and input
+by running the game.
+
 ## HTML5
 
 ```bash

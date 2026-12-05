@@ -31,6 +31,7 @@ show_made_with_defold = 0
 title = DefoldProjectTemplate
 dependencies#0 = https://github.com/defold/extension-automation-bridge/archive/refs/tags/2.7.0.zip
 dependencies#1 = https://github.com/subsoap/defos/archive/refs/tags/v2.8.7.zip
+dependencies#2 = https://github.com/britzl/deftest/archive/refs/tags/2.9.0.zip
 
 [input]
 game_binding = /game/game.input_bindingc
