@@ -23,6 +23,12 @@ _G.ffmt = function(n) return fmt("% 02.03f", n) end
 lout("==============================")
 lout("render script loaded")
 
+-- global message passing; init needs lout, and runs again if this script is hot-reloaded
+_G.MSG_ID = require("game.game_message_ids")
+_G.post_mgr = require("util.post_manager")
+post_mgr.init(MSG_ID)
+
+
 _G.IS_DEBUG = sys.get_engine_info().is_debug
 lout("IS_DEBUG", IS_DEBUG)
 lout("IS_EDITOR", IS_EDITOR)
