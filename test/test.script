@@ -8,6 +8,9 @@ local test_post_manager = require "test.test_post_manager"
 
 ------------------------------------------------------------------------------- init
 function init(self)
+	lout("RUNNING UNIT TESTS. Didn't mean to? In game.project, set")
+	lout("main_collection = /main/main.collectionc")
+
 	deftest.add(test_post_manager)
 	deftest.run()
 end

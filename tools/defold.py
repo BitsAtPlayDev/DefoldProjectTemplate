@@ -10,12 +10,16 @@ import json
 import pathlib
 import re
 import shutil
+import signal
 import sys
 import time
 import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# game.project lines for the real game and for the tests
+MAIN_LINE = b"main_collection = /main/main.collectionc"
+TEST_LINE = b"main_collection = /test/test.collectionc"
 
 
 def fetch(url, data=None, headers={}, timeout=5):
@@ -84,12 +88,20 @@ def screenshot(output=None):
         path = shutil.copy(path, output)
     print(path)
 
+def repair_project():
+    """Put game.project back if an interrupted test run left it pointing at the tests."""
+    project = ROOT / "game.project"
+    text = project.read_bytes()
+    if TEST_LINE in text:
+        project.write_bytes(text.replace(TEST_LINE, MAIN_LINE))
+        print("Repaired game.project: it still pointed at the tests.")
+
+
 def test():
     """Run the unit tests: build once with the test collection as the main one."""
     project = ROOT / "game.project"
     original = project.read_bytes()
-    changed, count = re.subn(rb"(?m)^main_collection *=.*$",
-                             b"main_collection = /test/test.collectionc", original)
+    changed, count = re.subn(rb"(?m)^main_collection *=.*$", TEST_LINE, original)
     if count != 1:
         sys.exit("No main_collection line found in game.project.")
     try:
@@ -98,6 +110,10 @@ def test():
         fetch(editor + "/console")  # fail early if the editor is not open
     except (urllib.error.URLError, OSError):
         sys.exit("Cannot reach the editor. Is it open with this project?")
+    # Closing the terminal or a plain kill would skip "finally"; exit properly instead.
+    for name in ("SIGHUP", "SIGTERM"):
+        if hasattr(signal, name):  # Windows has no SIGHUP
+            signal.signal(getattr(signal, name), lambda *_: sys.exit(1))
     try:
         project.write_bytes(changed)
         result = json.loads(fetch(editor + "/command/run?focus=false",
@@ -128,6 +144,7 @@ def test():
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    repair_project()
     if args == ["stop"]:
         stop()
     elif args[:1] == ["screenshot"] and len(args) <= 2:

@@ -116,7 +116,8 @@ python3 tools/defold.py test
 ```
 
 It points `main_collection` in `game.project` at `test/test.collection` for one build and run,
-then puts it back. To add tests, write `test/test_<name>.lua` like `test/test_post_manager.lua`
+then puts it back. If a run is interrupted before that, any `tools/defold.py` command repairs
+the line. To add tests, write `test/test_<name>.lua` like `test/test_post_manager.lua`
 and register it in `test/test.script`. Tests suit Lua modules; check scripts, drawing and input
 by running the game.
 
