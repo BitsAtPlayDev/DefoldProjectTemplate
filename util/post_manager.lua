@@ -6,14 +6,14 @@ local M = {}
 M._receivers = {}
 
 ------------------------------------------------------------------------------ init
----@param msg_info table
-M.init = function( msg_info )
-  print( "init post_manager" )
+---@param msg_ids table
+M.init = function( msg_ids )
+  lout( "init post_manager" )
 
-  assert( msg_info, "message info table is nil" )
+  assert( msg_ids, "message id table is nil" )
 
-  for msg_name, msg_id in pairs( msg_info ) do
-    print( " " .. msg_name .. " " .. msg_id )
+  for msg_name, msg_id in pairs( msg_ids ) do
+    lout( " " .. msg_name .. " " .. msg_id )
     M._receivers[msg_id] = {}
   end
 end
@@ -21,10 +21,10 @@ end
 
 ------------------------------------------------------------------------------- add_receiver
 ---@param msg_id any
----@param receiver_url any
+---@param receiver_url any? defaults to the calling script
 M.add_receiver = function( msg_id, receiver_url )
   assert( msg_id, "message id is nil" )
-  assert( receiver_url, "receiver url is nil" )
+  receiver_url = receiver_url or msg.url()
 
   local urls = M._receivers[msg_id]
   assert( urls, "msg id not found: " .. msg_id )
@@ -40,10 +40,10 @@ end
 
 ------------------------------------------------------------------------------- remove_receiver
 ---@param msg_id msg_id
----@param receiver_url url
+---@param receiver_url url? defaults to the calling script
 M.remove_receiver = function( msg_id, receiver_url )
   assert( msg_id, "message id is nil" )
-  assert( receiver_url, "receiver url is nil" )
+  receiver_url = receiver_url or msg.url()
 
   local urls = M._receivers[msg_id]
   assert( urls, "message id not found: " .. msg_id )
@@ -62,15 +62,15 @@ end
 
 ------------------------------------------------------------------------------- msg
 ---@param msg_id userdata
----@param msg_info table?
-M.msg = function( msg_id, msg_info )
+---@param data table?
+M.msg = function( msg_id, data )
   assert( msg_id, "message id is nil" )
 
   local urls = M._receivers[msg_id]
   assert( urls, "message id not found: " .. msg_id )
 
   for i = 1, #urls do
-    msg.post( urls[i], msg_id, msg_info )
+    msg.post( urls[i], msg_id, data )
   end
 end
 
