@@ -1,5 +1,30 @@
 # Defold project template
 
-Starting point with the Automation Bridge, `tools/defold.py`, HTML5 settings and `CLAUDE.md`.
+A starting point for Defold projects that work well with an AI coding assistant such as Claude Code. Verified with Defold 1.14.1 on macOS.
 
-After copying: set the title in `game.project`, then choose Project > Fetch Libraries.
+## What's included
+
+- **Automation Bridge** (debug builds): lets a script or an AI assistant take screenshots and send input to the running game. `python3 tools/defold.py screenshot` and `stop` use it.
+- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. A test for `post_manager` is included as an example.
+- **Window setup** with DefOS: the window opens at the `[display]` size, centered, with no visible jump. A development-only position override is explained in `main/main.script`.
+- **Global event passing**: `post_mgr` and `MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`.
+- **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
+- **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
+- **`CLAUDE.md`**: the project's conventions and the commands for compiling, running, screenshots, tests and HTML5 builds, so an AI assistant can work in the project without being told each time.
+
+## After copying
+
+1. Set the title in `game.project`.
+2. Choose Project > Fetch Libraries.
+3. If you change the window size, update the `[display]` and `[defos]` sections in `game.project` together so they match.
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `main/` | Entry collection and script. It loads `game/game.collection`. |
+| `game/` | The game itself, the render script, input bindings and message IDs. |
+| `util/` | `lout`, `inspect` and `post_manager`. |
+| `test/` | Unit tests and the collection that runs them. |
+| `tools/` | `defold.py`, the helper script. |
+| `web/` | HTML5 stylesheet. |
