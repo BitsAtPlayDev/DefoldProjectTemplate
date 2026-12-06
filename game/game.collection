@@ -5,6 +5,11 @@ embedded_instances {
   data: "components {\n"
   "  id: \"game\"\n"
   "  component: \"/game/assets/scripts/game.script\"\n"
+  "  properties {\n"
+  "    id: \"show_game_area\"\n"
+  "    value: \"false\"\n"
+  "    type: PROPERTY_TYPE_BOOLEAN\n"
+  "  }\n"
   "}\n"
   ""
 }

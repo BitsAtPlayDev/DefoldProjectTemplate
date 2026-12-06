@@ -4,7 +4,7 @@
 lout("game script loaded")
 
 ------------------------------------------------------------------------------- debug
-local SHOW_GAME_AREA = true -- set to false to hide the outline
+go.property("show_game_area", false) -- tick in the editor to show the outline (debug builds only)
 
 local GAME_W = sys.get_config_int("display.width")
 local GAME_H = sys.get_config_int("display.height")
@@ -59,7 +59,7 @@ end
 
 ------------------------------------------------------------------------------- update
 function update(self, dt)
-	if SHOW_GAME_AREA and IS_DEBUG then
+	if self.show_game_area and IS_DEBUG then
 		draw_game_area()
 	end
 

@@ -20,7 +20,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.1 on macOS.
   section a `------...--- name` header comment.
 - The camera component in `main/main.collection` (orthographic, auto fit, z -1 to 1) sets the
   view. Convert clicks with `camera.screen_xy_to_world(action.screen_x, action.screen_y)`.
-- `game.script` outlines the game area in debug builds (`SHOW_GAME_AREA`).
+- `game.script` outlines the game area in debug builds (script property `show_game_area`, set on the script component in the editor).
 - On desktop, the DefOS extension (2.8.7) sizes and centers the window from `[defos]`
   `view_width` and `view_height` in `game.project`, before the window is shown. Keep them equal
   to the `[display]` size.
