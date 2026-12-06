@@ -159,3 +159,15 @@ view to handle this; the user confirmed it fixes fullscreen in Brave.
 
 - Do not edit anything in `.internal/` or `build/`.
 - Ask before using `/eval` (it runs code inside the editor and needs `.internal/editor.token`). Never print the token.
+
+## Working with this user
+
+- Keep changes small and easy to follow in the git diff. Sometimes a baseline commit comes
+  first, so the later edits show up clearly.
+- The user often asks for an opinion first, then says "Yes, ..." to go ahead. Don't start
+  changes before that.
+- Commit only when asked. The user pushes with GitHub Desktop and then says so.
+- Messages are often voice-dictated. "the fold" and sometimes "default" mean Defold (judge
+  by context), "def OS" is DefOS, "def test" is DefTest, "laut" is `lout`.
+- The user has other projects (BaseApp, TestApp00 and others). Read them only when the
+  user points you to a file.
