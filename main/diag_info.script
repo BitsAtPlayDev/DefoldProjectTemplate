@@ -8,7 +8,7 @@ local KEY_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 
 local AVERAGE_WINDOW = 1.5 -- seconds of frames averaged for the frame rate
 local SPIKE_MS = 50        -- a frame slower than this (in ms) is logged
-local CYCLE_WINDOW = 1.5   -- a key press this soon after the last one shows the next display
+local CYCLE_WINDOW = 1.5   -- a press within this many seconds of previous one shows next display; a longer interval turns off displays
 local MARGIN = 8           -- pixels between the text and the window edge
 local LINE_HEIGHT = 16     -- pixels per line of the debug font
 
@@ -55,14 +55,14 @@ function init(self)
 
 	self.level = LEVEL_OFF
 	self.last_press = -CYCLE_WINDOW * 2 -- elapsed time of the last key press
-	self.elapsed = 0     -- seconds since init
-	self.frames = 0      -- frames counted in the current window
-	self.window_time = 0 -- seconds counted in the current window
-	self.fps = 0         -- the values below are from the last full window
+	self.elapsed = 0                 -- seconds since init
+	self.frames = 0                  -- frames counted in the current window
+	self.window_time = 0             -- seconds counted in the current window
+	self.fps = 0                     -- the values below are from the last full window
 	self.lua_kb = lua_kb()
-	self.lua_rate = 0    -- KB per second
+	self.lua_rate = 0                -- KB per second
 	self.proc_mb = proc_mb()
-	self.proc_rate = 0   -- MB per second
+	self.proc_rate = 0               -- MB per second
 
 	msg.post(".", "acquire_input_focus")
 end

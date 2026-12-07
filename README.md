@@ -8,6 +8,7 @@ A starting point for Defold projects that work well with an AI coding assistant 
 - **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. A test for `post_manager` is included as an example.
 - **Window setup** with DefOS: the window opens at the `[display]` size, centered, with no visible jump. A development-only position override is explained in `main/main.script`.
 - **Global event passing**: `post_mgr` and `MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`.
+- **Diagnostic display** (debug builds): press the backquote key to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/diag_info.script`.
 - **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
 - **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
 - **`CLAUDE.md`**: the project's conventions and the commands for compiling, running, screenshots, tests and HTML5 builds, so an AI assistant can work in the project without being told each time.
@@ -22,7 +23,7 @@ A starting point for Defold projects that work well with an AI coding assistant 
 
 | Folder | Contents |
 |---|---|
-| `main/` | Entry collection and script. It loads `game/game.collection`. |
+| `main/` | Entry collection and script, and the diagnostic display. It loads `game/game.collection`. |
 | `game/` | The game itself, the render script, input bindings and message IDs. |
 | `util/` | `lout`, `inspect` and `post_manager`. |
 | `test/` | Unit tests and the collection that runs them. |
