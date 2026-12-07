@@ -103,7 +103,8 @@ curl -sS -X POST "$G/input/key?keys=%7BKEY_SPACE%7D&client_id=claude&session_id=
 ```
 
 The game only reacts to inputs bound in `game/game.input_binding`. Currently: left mouse
-(`touch`), Esc (`quick_exit`) and backquote (`toggle_profiler`), handled by `main/main.script`.
+(`touch`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
+(`cycle_diag_info`), handled by `main/diag_info.script`.
 Space and the wheel are not bound, so those examples need bindings
 added first. See https://github.com/defold/extension-automation-bridge.
 

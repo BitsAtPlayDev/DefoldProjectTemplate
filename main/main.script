@@ -25,8 +25,6 @@ end
 ------------------------------------------------------------------------------- globals
 ------------------------------------------------------------------------------- locals
 local KEY_QUICK_EXIT = hash("quick_exit")
-local KEY_TOGGLE_PROFILER = hash("toggle_profiler")
-
 
 ------------------------------------------------------------------------------- init
 function init(self)
@@ -52,9 +50,6 @@ function on_input(self, action_id, action)
 	if IS_DEBUG then
 		if action_id == KEY_QUICK_EXIT and action.released then
 			msg.post("@system:", "exit", { code = 0 })
-			return true
-		elseif action_id == KEY_TOGGLE_PROFILER and action.released then
-			msg.post("@system:", "toggle_profile")
 			return true
 		end
 	end

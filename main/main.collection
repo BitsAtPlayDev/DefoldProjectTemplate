@@ -33,3 +33,11 @@ embedded_instances {
     y: 320.0
   }
 }
+embedded_instances {
+  id: "diag_info"
+  data: "components {\n"
+  "  id: \"diag_info\"\n"
+  "  component: \"/main/diag_info.script\"\n"
+  "}\n"
+  ""
+}

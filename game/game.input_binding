@@ -4,7 +4,7 @@ key_trigger {
 }
 key_trigger {
   input: KEY_BACKQUOTE
-  action: "toggle_profiler"
+  action: "cycle_diag_info"
 }
 mouse_trigger {
   input: MOUSE_BUTTON_LEFT
