@@ -104,7 +104,10 @@ curl -sS -X POST "$G/input/key?keys=%7BKEY_SPACE%7D&client_id=claude&session_id=
 
 The game only reacts to inputs bound in `game/game.input_binding`. Currently: left mouse
 (`touch`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
-(`cycle_diag_info`), handled by `main/diag_info.script`.
+(`cycle_diag_info`), handled by `main/diag_info.script`. That key starts the diagnostic
+display (frame rate). A press within `CYCLE_WINDOW` (1.5 s) of the last one moves to the next
+display (frame rate and memory, the engine profiler, then back to frame rate); a press after
+a longer gap turns it off. Debug builds only.
 Space and the wheel are not bound, so those examples need bindings
 added first. See https://github.com/defold/extension-automation-bridge.
 
@@ -137,7 +140,9 @@ keyboard input works in Claude's built-in browser (confirmed by the user).
 - `print` output goes to the browser console, not the editor console.
 - Claude's built-in browser: drag (release position) and wheel registered, but instant
   clicks and key taps did not. Events dispatched from JavaScript with a delay between
-  down and up did register (mouse press, Space hold).
+  down and up did register (mouse press, Space hold). Repeated key presses closer than
+  about 1 second apart were dropped (only the first arrived); with 1.2 s between them
+  they all registered. That is too slow for a quick double tap in the browser here.
 
 ## Other endpoints
 

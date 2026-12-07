@@ -8,6 +8,7 @@ local KEY_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 
 local AVERAGE_WINDOW = 1.5 -- seconds of frames averaged for the frame rate
 local SPIKE_MS = 50        -- a frame slower than this (in ms) is logged
+local CYCLE_WINDOW = 1.5   -- a key press this soon after the last one shows the next display
 local MARGIN = 8           -- pixels between the text and the window edge
 local LINE_HEIGHT = 16     -- pixels per line of the debug font
 
@@ -37,11 +38,23 @@ local function draw_text_left(text, line)
 	draw_debug_text(text, x, y, WHITE)
 end
 
+-- the displays, in the order the key cycles through them
+local LEVEL_OFF = 0
+local LEVEL_FPS = 1
+local LEVEL_MEMORY = 2   -- frame rate and memory
+local LEVEL_PROFILER = 3 -- the engine's own profiler
+
+local function set_level(self, level)
+	self.level = level
+	profiler.enable_ui(level == LEVEL_PROFILER)
+end
+
 ------------------------------------------------------------------------------- init
 function init(self)
 	lout("diag_info init " .. msg.url())
 
-	self.level = 0       -- 0 off, 1 frame rate, 2 frame rate and memory
+	self.level = LEVEL_OFF
+	self.last_press = -CYCLE_WINDOW * 2 -- elapsed time of the last key press
 	self.elapsed = 0     -- seconds since init
 	self.frames = 0      -- frames counted in the current window
 	self.window_time = 0 -- seconds counted in the current window
@@ -57,6 +70,7 @@ end
 ------------------------------------------------------------------------------- final
 function final(self)
 	lout("diag_info final")
+	set_level(self, LEVEL_OFF)
 	msg.post(".", "release_input_focus")
 end
 
@@ -87,10 +101,10 @@ function update(self, dt)
 		self.window_time = 0
 	end
 
-	if self.level >= 1 then
+	if self.level == LEVEL_FPS or self.level == LEVEL_MEMORY then
 		draw_text_left(fmt("FPS %.1f", self.fps), 1)
 	end
-	if self.level >= 2 then
+	if self.level == LEVEL_MEMORY then
 		draw_text_left(fmt("Lua %.0f KB (%+.0f KB/s)", self.lua_kb, self.lua_rate), 2)
 		draw_text_left(fmt("Mem %.1f MB (%+.2f MB/s)", self.proc_mb, self.proc_rate), 3)
 	end
@@ -107,7 +121,17 @@ function on_input(self, action_id, action)
 	-- check for debug hot-keys
 	if IS_DEBUG then
 		if action_id == KEY_CYCLE_DIAG_INFO and action.released then
-			self.level = (self.level + 1) % 3 -- for now a plain cycle; the timing rule comes later
+			-- from off, start at the frame rate. A quick press moves to the next display
+			-- (frame rate, memory, profiler, back to frame rate); a slow press turns off.
+			local quick = self.elapsed - self.last_press <= CYCLE_WINDOW
+			self.last_press = self.elapsed
+			if self.level == LEVEL_OFF then
+				set_level(self, LEVEL_FPS)
+			elseif quick then
+				set_level(self, self.level == LEVEL_PROFILER and LEVEL_FPS or self.level + 1)
+			else
+				set_level(self, LEVEL_OFF)
+			end
 			return true
 		end
 	end
