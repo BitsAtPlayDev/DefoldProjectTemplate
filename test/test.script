@@ -5,6 +5,7 @@
 --
 local deftest = require "deftest.deftest"
 local test_post_manager = require "test.test_post_manager"
+local test_diag_state = require "test.test_diag_state"
 
 ------------------------------------------------------------------------------- init
 function init(self)
@@ -12,5 +13,6 @@ function init(self)
 	lout("main_collection = /main/main.collectionc")
 
 	deftest.add(test_post_manager)
+	deftest.add(test_diag_state)
 	deftest.run()
 end

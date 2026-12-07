@@ -137,7 +137,8 @@ def test():
         sys.exit("The tests did not finish.")
     report = output[start:]
     print(report)
-    if "0 errors" not in report:
+    # a failed assertion counts as "failed", a script error as "errors"; both must be 0
+    if "0 failed 0 errors" not in report:
         sys.exit("Tests FAILED.")
     print("Tests passed.")
 

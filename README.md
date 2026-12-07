@@ -5,7 +5,7 @@ A starting point for Defold projects that work well with an AI coding assistant 
 ## What's included
 
 - **Automation Bridge** (debug builds): lets a script or an AI assistant take screenshots and send input to the running game. `python3 tools/defold.py screenshot` and `stop` use it.
-- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. A test for `post_manager` is included as an example.
+- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. Tests for `post_manager` and the diagnostic display logic (`util/diag_state.lua`) are included as examples.
 - **Window setup** with DefOS: the window opens at the `[display]` size, centered, with no visible jump. A development-only position override is explained in `main/main.script`.
 - **Global event passing**: `post_mgr` and `MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`.
 - **Diagnostic display** (debug builds): press the backquote key to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/diag_info.script`.

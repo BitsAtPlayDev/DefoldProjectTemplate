@@ -3,6 +3,8 @@
 --
 lout("diag_info script loaded")
 
+local diag_state = require "util.diag_state"
+
 ------------------------------------------------------------------------------- locals
 local KEY_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 
@@ -38,31 +40,18 @@ local function draw_text_left(text, line)
 	draw_debug_text(text, x, y, WHITE)
 end
 
--- the displays, in the order the key cycles through them
-local LEVEL_OFF = 0
-local LEVEL_FPS = 1
-local LEVEL_MEMORY = 2   -- frame rate and memory
-local LEVEL_PROFILER = 3 -- the engine's own profiler
-
-local function set_level(self, level)
-	self.level = level
-	profiler.enable_ui(level == LEVEL_PROFILER)
-end
+-- the Lua heap in KB and the whole app in MB, for diag_state
+local function sample_memory() return lua_kb(), proc_mb() end
 
 ------------------------------------------------------------------------------- init
 function init(self)
 	lout("diag_info init " .. msg.url())
 
-	self.level = LEVEL_OFF
-	self.last_press = -CYCLE_WINDOW * 2 -- elapsed time of the last key press
-	self.elapsed = 0                 -- seconds since init
-	self.frames = 0                  -- frames counted in the current window
-	self.window_time = 0             -- seconds counted in the current window
-	self.fps = 0                     -- the values below are from the last full window
-	self.lua_kb = lua_kb()
-	self.lua_rate = 0                -- KB per second
-	self.proc_mb = proc_mb()
-	self.proc_rate = 0               -- MB per second
+	self.diag = diag_state.new({
+		average_window = AVERAGE_WINDOW,
+		cycle_window = CYCLE_WINDOW,
+		sample_memory = sample_memory,
+	})
 
 	msg.post(".", "acquire_input_focus")
 end
@@ -70,43 +59,26 @@ end
 ------------------------------------------------------------------------------- final
 function final(self)
 	lout("diag_info final")
-	set_level(self, LEVEL_OFF)
+	profiler.enable_ui(false)
 	msg.post(".", "release_input_focus")
 end
 
 ------------------------------------------------------------------------------- update
 function update(self, dt)
-	self.elapsed = self.elapsed + dt
+	local d = self.diag
+	diag_state.update(d, dt)
 
 	-- the console keeps a history of slow frames, so you can tell when one happened
 	if IS_DEBUG and dt * 1000 > SPIKE_MS then
-		lout(fmt("frame spike: %.0f ms at %.1f s", dt * 1000, self.elapsed))
+		lout(fmt("frame spike: %.0f ms at %.1f s", dt * 1000, d.elapsed))
 	end
 
-	self.frames = self.frames + 1
-	self.window_time = self.window_time + dt
-	if self.window_time >= AVERAGE_WINDOW then
-		self.fps = self.frames / self.window_time
-
-		-- Lua memory rises and then drops when the garbage collector runs, so the rate
-		-- jumps around; a baseline that keeps creeping up is the sign of a leak
-		local kb = lua_kb()
-		local mb = proc_mb()
-		self.lua_rate = (kb - self.lua_kb) / self.window_time
-		self.proc_rate = (mb - self.proc_mb) / self.window_time
-		self.lua_kb = kb
-		self.proc_mb = mb
-
-		self.frames = 0
-		self.window_time = 0
+	if d.level == diag_state.LEVEL_FPS or d.level == diag_state.LEVEL_MEMORY then
+		draw_text_left(fmt("FPS %.1f", d.fps), 1)
 	end
-
-	if self.level == LEVEL_FPS or self.level == LEVEL_MEMORY then
-		draw_text_left(fmt("FPS %.1f", self.fps), 1)
-	end
-	if self.level == LEVEL_MEMORY then
-		draw_text_left(fmt("Lua %.0f KB (%+.0f KB/s)", self.lua_kb, self.lua_rate), 2)
-		draw_text_left(fmt("Mem %.1f MB (%+.2f MB/s)", self.proc_mb, self.proc_rate), 3)
+	if d.level == diag_state.LEVEL_MEMORY then
+		draw_text_left(fmt("Lua %.0f KB (%+.0f KB/s)", d.lua_kb, d.lua_rate), 2)
+		draw_text_left(fmt("Mem %.1f MB (%+.2f MB/s)", d.proc_mb, d.proc_rate), 3)
 	end
 end
 
@@ -121,17 +93,8 @@ function on_input(self, action_id, action)
 	-- check for debug hot-keys
 	if IS_DEBUG then
 		if action_id == KEY_CYCLE_DIAG_INFO and action.released then
-			-- from off, start at the frame rate. A quick press moves to the next display
-			-- (frame rate, memory, profiler, back to frame rate); a slow press turns off.
-			local quick = self.elapsed - self.last_press <= CYCLE_WINDOW
-			self.last_press = self.elapsed
-			if self.level == LEVEL_OFF then
-				set_level(self, LEVEL_FPS)
-			elseif quick then
-				set_level(self, self.level == LEVEL_PROFILER and LEVEL_FPS or self.level + 1)
-			else
-				set_level(self, LEVEL_OFF)
-			end
+			local level = diag_state.press(self.diag)
+			profiler.enable_ui(level == diag_state.LEVEL_PROFILER)
 			return true
 		end
 	end
