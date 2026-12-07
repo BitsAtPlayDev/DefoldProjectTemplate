@@ -21,6 +21,10 @@ local function draw_debug_text(text, x, y, color)
 	msg.post("@render:", "draw_debug_text", { text = text, position = vmath.vector3(x, y, 0), color = color })
 end
 
+-- memory in use now: the Lua heap in KB, and the whole app as the platform reports it in MB
+local function lua_kb() return collectgarbage("count") end
+local function proc_mb() return profiler.get_memory_usage() / (1024 * 1024) end
+
 -- draw one line of debug text in the top left corner; call every update
 -- line 1 is the top line
 local function draw_text_left(text, line)
@@ -37,11 +41,15 @@ end
 function init(self)
 	lout("diag_info init " .. msg.url())
 
-	self.show_fps = false
-	self.elapsed = 0  -- seconds since init
-	self.frames = 0   -- frames counted in the current window
+	self.level = 0       -- 0 off, 1 frame rate, 2 frame rate and memory
+	self.elapsed = 0     -- seconds since init
+	self.frames = 0      -- frames counted in the current window
 	self.window_time = 0 -- seconds counted in the current window
-	self.fps = 0      -- average of the last full window
+	self.fps = 0         -- the values below are from the last full window
+	self.lua_kb = lua_kb()
+	self.lua_rate = 0    -- KB per second
+	self.proc_mb = proc_mb()
+	self.proc_rate = 0   -- MB per second
 
 	msg.post(".", "acquire_input_focus")
 end
@@ -65,12 +73,26 @@ function update(self, dt)
 	self.window_time = self.window_time + dt
 	if self.window_time >= AVERAGE_WINDOW then
 		self.fps = self.frames / self.window_time
+
+		-- Lua memory rises and then drops when the garbage collector runs, so the rate
+		-- jumps around; a baseline that keeps creeping up is the sign of a leak
+		local kb = lua_kb()
+		local mb = proc_mb()
+		self.lua_rate = (kb - self.lua_kb) / self.window_time
+		self.proc_rate = (mb - self.proc_mb) / self.window_time
+		self.lua_kb = kb
+		self.proc_mb = mb
+
 		self.frames = 0
 		self.window_time = 0
 	end
 
-	if self.show_fps then
+	if self.level >= 1 then
 		draw_text_left(fmt("FPS %.1f", self.fps), 1)
+	end
+	if self.level >= 2 then
+		draw_text_left(fmt("Lua %.0f KB (%+.0f KB/s)", self.lua_kb, self.lua_rate), 2)
+		draw_text_left(fmt("Mem %.1f MB (%+.2f MB/s)", self.proc_mb, self.proc_rate), 3)
 	end
 end
 
@@ -85,7 +107,7 @@ function on_input(self, action_id, action)
 	-- check for debug hot-keys
 	if IS_DEBUG then
 		if action_id == KEY_CYCLE_DIAG_INFO and action.released then
-			self.show_fps = not self.show_fps -- for now just on/off; the cycling comes later
+			self.level = (self.level + 1) % 3 -- for now a plain cycle; the timing rule comes later
 			return true
 		end
 	end
