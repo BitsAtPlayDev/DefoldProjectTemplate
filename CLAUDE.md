@@ -1,6 +1,6 @@
 # Defold project
 
-Created from DefoldProjectTemplate. Verified with engine 1.14.1 on macOS.
+Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 
 ## Project layout and conventions
 

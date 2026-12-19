@@ -13,6 +13,8 @@ high_dpi = 1
 [defos]
 view_width = 960
 view_height = 640
+view_x = -1
+view_y = -1
 
 [android]
 input_method = HiddenInputField

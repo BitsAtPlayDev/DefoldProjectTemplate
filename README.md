@@ -1,6 +1,6 @@
 # Defold project template
 
-A starting point for Defold projects that work well with an AI coding assistant such as Claude Code. Verified with Defold 1.14.1 on macOS.
+A starting point for Defold projects that work well with an AI coding assistant such as Claude Code. Verified with Defold 1.14.2 on macOS.
 
 ## What's included
 
