@@ -125,6 +125,25 @@ the line. To add tests, write `test/test_<name>.lua` like `test/test_post_manage
 and register it in `test/test.script`. Tests suit Lua modules; check scripts, drawing and input
 by running the game.
 
+## Desktop bundle
+
+The editor's `/bob` endpoint builds a bundle (it needs the per-session token in
+`.internal/editor.token`; read it from the file and never print it). `variant` is `debug`
+(has the Automation Bridge and the diagnostic display) or `release`. Put the output outside the
+project, for example in a scratch folder:
+
+```bash
+curl -sS -X POST "$B/bob" -H "Authorization: Bearer $(cat .internal/editor.token)" \
+  -H "Content-Type: application/json" \
+  -d '{"options":{"platform":"arm64-macos","variant":"debug","archive":true,"bundle-output":"/path/to/out"},"commands":["build","bundle"]}'
+```
+
+Start it with `open -n <path>/DefoldProjectTemplate.app` (add `--stdout file` to keep the log).
+Checked on macOS: debug and release both run, with `IS_EDITOR` false. `main.script` calls
+`defos.activate()` at startup outside the editor, to bring the window to the front. On macOS the
+engine already does that (even `open -g` ends up in front), so the call could not be shown to
+matter there; Windows and Linux are untested.
+
 ## HTML5
 
 ```bash
