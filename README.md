@@ -11,13 +11,20 @@ A starting point for Defold projects that work well with an AI coding assistant 
 - **Diagnostic display** (debug builds): press the backquote key to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/diag_info.script`.
 - **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
 - **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
-- **`CLAUDE.md`**: the project's conventions and the commands for compiling, running, screenshots, tests and HTML5 builds, so an AI assistant can work in the project without being told each time.
+- **Desktop bundle**: Project > Bundle in the editor builds a standalone app. The window opens centered and is brought to the front at startup. Checked on macOS with debug and release builds; Windows and Linux are untested. `CLAUDE.md` has the command an AI assistant can use to build one.
+- **`CLAUDE.md`**: the project's conventions and the commands for compiling, running, screenshots, tests, HTML5 builds and desktop bundles, so an AI assistant can work in the project without being told each time.
 
 ## After copying
 
 1. Set the title in `game.project`.
 2. Choose Project > Fetch Libraries.
 3. If you change the window size, update the `[display]` and `[defos]` sections in `game.project` together so they match.
+
+## Making a desktop bundle
+
+In the editor choose Project > Bundle and pick your platform. Use a debug bundle while developing: it keeps the Automation Bridge and the diagnostic display. Use a release bundle for the game you ship, which leaves both out.
+
+The window size comes from `[defos]` in `game.project`, so keep it equal to `[display]`. `view_x` and `view_y` stay at -1 (centered). To open the window somewhere else while developing, use the editor's Engine Arguments preference described in `main/main.script`, which affects only your own editor runs and never a bundle.
 
 ## Layout
 
