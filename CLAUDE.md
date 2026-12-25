@@ -13,6 +13,17 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   file. Call `post_mgr.add_receiver(MSG_ID.X)` in `init` and `post_mgr.remove_receiver(MSG_ID.X)`
   in `final`, send with `post_mgr.msg(MSG_ID.X, data)`, and receive in `on_message`. Ordinary
   `msg.post` is fine between parents and children.
+- `main.script` takes input focus again in `late_update`, so it stays first in line for input.
+  It consumes all input while an ad break is pending, and `diag_info.script` sits on the same
+  game object. Other scripts just acquire focus as usual.
+- All Poki SDK calls go through `util/poki_bridge.lua` (usage notes at the top of the file).
+  Call `poki.start_play()` when the player is actually playing and `poki.stop_play()` as soon as
+  play ends (death, pause, level end). Request `commercial_break` or `rewarded_break` only after
+  stopping; during play it is an error in debug builds. Put what follows a break inside
+  `done()`, and keep the script that asked for it alive until then. The Poki extension is not
+  added yet: without it the calls only log, breaks finish at once, and debug builds grant
+  rewards. To add it, put `https://github.com/defold/extension-poki-sdk/archive/refs/tags/4.1.0.zip`
+  in the `game.project` dependencies (check for a newer release first); not tried here.
 - Keep the boilerplate functions in `game/assets/scripts/game.script`; the user wants them
   there as a starting point. Don't tidy them away.
 - In scripts, keep event functions in the order the engine calls them: `init`, `final`, then
