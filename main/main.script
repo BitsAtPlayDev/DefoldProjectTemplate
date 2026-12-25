@@ -24,6 +24,8 @@
 --
 lout("main script loaded")
 
+local poki = require("util.poki_bridge")
+
 if not _G.IS_DEBUG then
 	assert = function(...) return ... end -- disable asserts, keep the return values
 end
@@ -56,6 +58,8 @@ end
 
 ------------------------------------------------------------------------------- on_input
 function on_input(self, action_id, action)
+	if poki.is_ad_busy() then return true end
+
 	if action_id == nil then return end -- ignore mouse movements
 
 	-- check for debug hot-keys
