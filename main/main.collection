@@ -3,6 +3,10 @@ scale_along_z: 0
 embedded_instances {
   id: "main"
   data: "components {\n"
+  "  id: \"diag_info\"\n"
+  "  component: \"/main/diag_info.script\"\n"
+  "}\n"
+  "components {\n"
   "  id: \"main\"\n"
   "  component: \"/main/main.script\"\n"
   "}\n"
@@ -32,12 +36,4 @@ embedded_instances {
     x: 480.0
     y: 320.0
   }
-}
-embedded_instances {
-  id: "diag_info"
-  data: "components {\n"
-  "  id: \"diag_info\"\n"
-  "  component: \"/main/diag_info.script\"\n"
-  "}\n"
-  ""
 }

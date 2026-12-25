@@ -78,6 +78,13 @@ end
 function update(self, dt)
 end
 
+------------------------------------------------------------------------------- late_update
+function late_update(self, dt)
+	-- Take focus again, which moves this game object back to the top of the input stack,
+	-- so its scripts get input before anything that acquired focus since.
+	msg.post(".", "acquire_input_focus")
+end
+
 ------------------------------------------------------------------------------- on_message
 function on_message(self, message_id, message)
 	lout(fmt("on_message %s %s", message_id, inspect(message)))
