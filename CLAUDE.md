@@ -8,6 +8,8 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 - `game/game.render_script` defines the globals `lout`, `inspect`, `fmt`, `ffmt`, `IS_EDITOR`
   and `IS_DEBUG` (needs `script.shared_state = 1`). The user's additions are marked `--[[ DAG ]]`.
 - Log with `lout(...)` rather than `print`.
+- In debug builds `lout` also keeps the last 200 lines in `util/log_buffer.lua`, which
+  `main/log_view.gui_script` shows on screen (top right). Only `lout` messages appear there.
 - For events between unrelated objects, use the globals `post_mgr` (`util/post_manager.lua`) and
   `MSG_ID` (`game/game_message_ids.lua`), also set up in the render script. Add new IDs to that
   file. Call `post_mgr.add_receiver(MSG_ID.X)` in `init` and `post_mgr.remove_receiver(MSG_ID.X)`
@@ -115,10 +117,18 @@ curl -sS -X POST "$G/input/key?keys=%7BKEY_SPACE%7D&client_id=claude&session_id=
 
 The game only reacts to inputs bound in `game/game.input_binding`. Currently: left mouse
 (`touch`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
-(`cycle_diag_info`), handled by `main/diag_info.script`. That key starts the diagnostic
+(`cycle_diag_info`), handled by `main/diag_info.script`; backslash (`cycle_log_mode`), the up and
+down arrows (`arrow_up`, `arrow_down`) and multi-touch (`multitouch`), handled by
+`main/log_view.gui_script`. The backquote key starts the diagnostic
 display (frame rate). A press within `CYCLE_WINDOW` (1.5 s) of the last one moves to the next
 display (frame rate and memory, the engine profiler, then back to frame rate); a press after
 a longer gap turns it off. Debug builds only.
+
+Backslash or a two-finger tap in the top quarter of the screen shows the on-screen log, with
+the same timing rule: the history first, then only the latest frame's messages. The arrows or
+a two-finger drag in the box scroll the history. The log takes `arrow_up` and `arrow_down`
+only while it shows the history, so use those action names for game arrows too. Its sizes are
+constants at the top of the script. Multi-touch can't be sent through the bridge.
 Space and the wheel are not bound, so those examples need bindings
 added first. See https://github.com/defold/extension-automation-bridge.
 
@@ -148,6 +158,10 @@ curl -sS -X POST "$B/bob" -H "Authorization: Bearer $(cat .internal/editor.token
   -H "Content-Type: application/json" \
   -d '{"options":{"platform":"arm64-macos","variant":"debug","archive":true,"bundle-output":"/path/to/out"},"commands":["build","bundle"]}'
 ```
+
+For an Android package, use `"platform":"arm64-android","architectures":"arm64-android"` and
+add `"bundle-format":"apk"`; `adb install -r <file>.apk` installs it. The build writes
+`debug.keystore` and `debug.keystore.pass.txt` to the project root (ignored by git).
 
 Start it with `open -n <path>/DefoldProjectTemplate.app` (add `--stdout file` to keep the log).
 Checked on macOS: debug and release both run, with `IS_EDITOR` false. `main.script` calls

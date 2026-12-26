@@ -3,6 +3,10 @@ scale_along_z: 0
 embedded_instances {
   id: "main"
   data: "components {\n"
+  "  id: \"log_view\"\n"
+  "  component: \"/main/log_view.gui\"\n"
+  "}\n"
+  "components {\n"
   "  id: \"diag_info\"\n"
   "  component: \"/main/diag_info.script\"\n"
   "}\n"

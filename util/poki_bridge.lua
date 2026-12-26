@@ -32,13 +32,12 @@ it, and don't delete the script that asked for the break before it runs.
 local M = {}
 
 local sdk = poki_sdk -- nil unless this is HTML5 with the extension
-local is_debug = sys.get_engine_info().is_debug
 
 local is_playing = false
 local is_ad_busy = false
 
 local function log(text)
-	if is_debug then lout("[poki] " .. text) end
+	if IS_DEBUG then lout("[poki] " .. text) end
 end
 
 -- Check this at the top of on_input.
@@ -68,7 +67,7 @@ end
 local function require_stopped(name)
 	if not is_playing then return end
 	local message = name .. " called during play: call stop_play() when play ends"
-	if is_debug then error(message, 3) end -- points at the line that asked for the break
+	if IS_DEBUG then error(message, 3) end -- points at the line that asked for the break
 	print("[poki] WARNING: " .. message)
 	M.stop_play()
 end
@@ -107,7 +106,7 @@ function M.rewarded_break(done)
 	end
 
 	-- Without the SDK, grant the reward in debug builds only.
-	if not sdk then return finish(is_debug) end
+	if not sdk then return finish(IS_DEBUG) end
 
 	sdk.rewarded_break(function(_, status)
 		if status ~= sdk.REWARDED_BREAK_START then

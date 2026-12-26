@@ -6,6 +6,8 @@
 local deftest = require "deftest.deftest"
 local test_post_manager = require "test.test_post_manager"
 local test_diag_state = require "test.test_diag_state"
+local test_log_buffer = require "test.test_log_buffer"
+local test_two_finger = require "test.test_two_finger"
 
 ------------------------------------------------------------------------------- init
 function init(self)
@@ -14,5 +16,7 @@ function init(self)
 
 	deftest.add(test_post_manager)
 	deftest.add(test_diag_state)
+	deftest.add(test_log_buffer)
+	deftest.add(test_two_finger)
 	deftest.run()
 end

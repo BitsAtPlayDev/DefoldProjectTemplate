@@ -6,6 +6,22 @@ key_trigger {
   input: KEY_BACKQUOTE
   action: "cycle_diag_info"
 }
+key_trigger {
+  input: KEY_BACKSLASH
+  action: "cycle_log_mode"
+}
+key_trigger {
+  input: KEY_UP
+  action: "arrow_up"
+}
+key_trigger {
+  input: KEY_DOWN
+  action: "arrow_down"
+}
+touch_trigger {
+  input: TOUCH_MULTI
+  action: "multitouch"
+}
 mouse_trigger {
   input: MOUSE_BUTTON_LEFT
   action: "touch"

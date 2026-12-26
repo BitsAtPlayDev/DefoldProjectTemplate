@@ -4,6 +4,7 @@
 --
 -- Time stamps are milliseconds since this module was first loaded.
 --
+local log_buffer = require("util.log_buffer")
 local gettime = socket.gettime
 local stdout = io.stdout
 local format = string.format
@@ -42,6 +43,12 @@ return function(...)
   end
 
   local timestamp = (gettime() - start_time) * 1000
-  stdout:write(format("%s%05d %s\n", bold_state, timestamp, concat(parts, " ")))
+  local text = concat(parts, " ")
+  stdout:write(format("%s%05d %s\n", bold_state, timestamp, text))
   stdout:flush()
+
+  -- keep it for the on-screen log
+  if IS_DEBUG then
+    log_buffer.add(log_buffer.shared, frame_count, bold_state, timestamp, text)
+  end
 end

@@ -1,0 +1,203 @@
+--
+-- log_view.gui_script
+--  Draws the on-screen log in the top right corner. The backslash key turns it on
+--  and switches display, and the up and down arrows scroll. On a touch screen a
+--  two-finger tap near the top switches display, and a two-finger drag in the box
+--  scrolls. The messages are kept by util/log_buffer. Debug builds only.
+--
+local log_buffer = require("util.log_buffer")
+local two_finger = require("util.two_finger")
+
+local KEY_CYCLE_LOG_MODE = hash("cycle_log_mode")
+local KEY_ARROW_UP = hash("arrow_up")
+local KEY_ARROW_DOWN = hash("arrow_down")
+local MULTITOUCH = hash("multitouch")
+
+local SYSTEM = sys.get_sys_info()
+local IS_PHONE_APP = SYSTEM.system_name == "Android" or SYSTEM.system_name == "iPhone OS"
+-- a phone or tablet, whether running the app or in its browser
+local IS_MOBILE = IS_PHONE_APP or (SYSTEM.user_agent or ""):match("Mobi") ~= nil
+	or (SYSTEM.user_agent or ""):match("Android") ~= nil
+
+local TAP_ZONE = 0.25 -- a two-finger tap counts within this much of the top of the screen
+
+-- sizes in screen points (pixels times the display scale or density), so the text stays
+-- the same size and sharp however big the window is
+local MARGIN = 8                               -- between the box and the window edges
+local PADDING = 6                              -- between the box edge and the text
+local ROW_HEIGHT = 14
+local FONT_SIZE = 12                           -- the size of text on screen
+local LARGE_FONT_SIZE = 32                     -- log_view_large.font, for dense screens
+local LINES_PER_REPEAT = 3                     -- while an arrow is held down; a tap moves one line
+local LAST_FRAME_WIDTH = 320                   -- the last frame box has a fixed size
+local LAST_FRAME_ROWS = 8
+local BACKGROUND = vmath.vector4(0, 0, 0, 0.6) -- the last number is the opacity
+
+-- screen pixels in a point
+local function pixels_per_point()
+	-- phone apps report a display scale of 1, so go by the density; 160 dpi is one point
+	if IS_PHONE_APP then return window.get_display_density_scale(160) end
+	return window.get_display_scale()
+end
+
+-- a row of text inside the box, counted from the top. unit is GUI units per point.
+local function new_row(box, width, index, unit, points)
+	local y = -(PADDING + (index - 1) * ROW_HEIGHT) * unit
+	local row = gui.new_text_node(vmath.vector3(-width + PADDING * unit, y, 0), "")
+	gui.set_pivot(row, gui.PIVOT_NW)
+	-- the small font would blur if enlarged much, so dense screens use the large one
+	local scale = unit
+	if points > 1.5 then
+		gui.set_font(row, "large")
+		scale = unit * FONT_SIZE / LARGE_FONT_SIZE
+	else
+		gui.set_font(row, "default")
+	end
+	gui.set_scale(row, vmath.vector3(scale, scale, 1))
+	gui.set_inherit_alpha(row, false) -- the text stays solid on the translucent box
+	gui.set_parent(row, box)
+	return row
+end
+
+-- the box, anchored to the top right corner; its pivot is that corner
+local function new_box(position, width, height)
+	local box = gui.new_box_node(position, vmath.vector3(width, height, 0))
+	gui.set_pivot(box, gui.PIVOT_NE)
+	gui.set_xanchor(box, gui.ANCHOR_RIGHT)
+	gui.set_yanchor(box, gui.ANCHOR_TOP)
+	gui.set_color(box, BACKGROUND)
+	-- cut off text that is wider than the box
+	gui.set_clipping_mode(box, gui.CLIPPING_MODE_STENCIL)
+	gui.set_clipping_visible(box, true)
+	return box
+end
+
+-- size the box and its rows for the current mode and window size, replacing any made before
+local function size_log_box(self)
+	local window_width, window_height = window.get_size()
+	self.window_width, self.window_height = window_width, window_height
+	if window_width == 0 or window_height == 0 then return end -- minimized
+
+	if self.box then gui.delete_node(self.box) end          -- the rows go with it
+
+	-- the engine enlarges the GUI by this much to fit the window; unit undoes it
+	local fit = math.min(window_width / gui.get_width(), window_height / gui.get_height())
+	local points = pixels_per_point()
+	local unit = points / fit
+
+	local mode = log_buffer.shared.mode
+	local width, height
+	if mode == log_buffer.MODE_LAST_FRAME then
+		width = LAST_FRAME_WIDTH * unit
+		height = (LAST_FRAME_ROWS * ROW_HEIGHT + 2 * PADDING) * unit
+	else -- a third of the window wide (half on mobile) and half of it high
+		width = window_width / (IS_MOBILE and 2 or 3) / fit
+		height = window_height / 2 / fit
+	end
+	-- anchored positions are stretched with the window, so undo that for the margin
+	local position = vmath.vector3(
+		gui.get_width() - MARGIN * points * gui.get_width() / window_width,
+		gui.get_height() - MARGIN * points * gui.get_height() / window_height, 0)
+
+	self.box = new_box(position, width, height)
+	self.rows = {}
+	for i = 1, math.floor((height / unit - 2 * PADDING) / ROW_HEIGHT + 0.001) do -- allow for rounding
+		self.rows[i] = new_row(self.box, width, i, unit, points)
+	end
+
+	-- where the box is in screen pixels, for touches
+	self.box_left = window_width - MARGIN * points - width * fit
+	self.box_bottom = window_height - MARGIN * points - height * fit
+	self.row_pixels = ROW_HEIGHT * points
+	gui.set_enabled(self.box, mode ~= log_buffer.MODE_OFF)
+end
+
+local function cycle_log_mode(self)
+	log_buffer.press(log_buffer.shared, socket.gettime())
+	size_log_box(self) -- each mode has its own box size
+end
+
+-- act on a two-finger gesture; returns true if it was meant for the log
+local function on_gesture(self, gesture)
+	if gesture.kind == "tap" then
+		if gesture.y < self.window_height * (1 - TAP_ZONE) then return end
+		cycle_log_mode(self)
+		return true
+	end
+
+	-- a drag scrolls if it started in the box; dragging down brings older lines into view
+	if log_buffer.shared.mode ~= log_buffer.MODE_SCROLL then return end
+	if gesture.x < self.box_left or gesture.y < self.box_bottom then return end
+	self.drag = self.drag - gesture.dy
+	local lines = math.floor(math.abs(self.drag) / self.row_pixels) -- whole lines only
+	if self.drag < 0 then lines = -lines end
+	self.drag = self.drag - lines * self.row_pixels
+	log_buffer.scroll(log_buffer.shared, lines, #self.rows)
+	return true
+end
+
+local function format_line(line)
+	if not line.first then return line.text end
+	return string.format("%s%05d %s", line.pip, line.time, line.text)
+end
+
+------------------------------------------------------------------------------- init
+function init(self)
+	if not IS_DEBUG then return end
+
+	size_log_box(self)
+	self.drag = 0 -- pixels dragged that have not yet made a whole line
+	self.touches = two_finger.new({ tap_time = 0.4, move_tolerance = 10 * pixels_per_point() })
+end
+
+------------------------------------------------------------------------------- on_input
+function on_input(self, action_id, action)
+	if not IS_DEBUG then return end
+
+	if action_id == KEY_CYCLE_LOG_MODE and action.pressed then
+		cycle_log_mode(self)
+		return true
+	end
+
+	if action_id == MULTITOUCH then
+		local gesture = two_finger.update(self.touches, action.touch, socket.gettime())
+		if gesture then return on_gesture(self, gesture) end
+		return
+	end
+
+	-- the arrows scroll the log, and are kept from the game, only while it is showing
+	if log_buffer.shared.mode ~= log_buffer.MODE_SCROLL then return end
+	if action_id == KEY_ARROW_UP or action_id == KEY_ARROW_DOWN then
+		if action.pressed or action.repeated then -- repeated: the key is held down
+			-- the first press counts as a repeat too, so test for pressed
+			local lines = action.pressed and 1 or LINES_PER_REPEAT
+			local count = action_id == KEY_ARROW_UP and lines or -lines
+			log_buffer.scroll(log_buffer.shared, count, #self.rows)
+		end
+		return true
+	end
+end
+
+------------------------------------------------------------------------------- update
+function update(self, dt)
+	if not IS_DEBUG then return end
+
+	local window_width, window_height = window.get_size()
+	if window_width ~= self.window_width or window_height ~= self.window_height then
+		size_log_box(self)
+	end
+
+	local mode = log_buffer.shared.mode
+	if mode == log_buffer.MODE_SCROLL then
+		local lines = log_buffer.visible(log_buffer.shared, #self.rows)
+		for i, row in ipairs(self.rows) do
+			gui.set_text(row, lines[i] and format_line(lines[i]) or "")
+		end
+	elseif mode == log_buffer.MODE_LAST_FRAME then
+		-- the message text only; if there are more lines than rows, the first ones show
+		local lines = log_buffer.last_frame(log_buffer.shared)
+		for i, row in ipairs(self.rows) do
+			gui.set_text(row, lines[i] and lines[i].text or "")
+		end
+	end
+end

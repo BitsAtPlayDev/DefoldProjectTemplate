@@ -10,3 +10,6 @@ Thumbs.db
 .cproject
 builtins
 /CLAUDE.local.md
+/debug.keystore
+/debug.keystore.pass.txt
+/HANDOFF.local.md

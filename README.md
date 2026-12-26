@@ -5,10 +5,11 @@ A starting point for Defold projects that work well with an AI coding assistant 
 ## What's included
 
 - **Automation Bridge** (debug builds): lets a script or an AI assistant take screenshots and send input to the running game. `python3 tools/defold.py screenshot` and `stop` use it.
-- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. Tests for `post_manager` and the diagnostic display logic (`util/diag_state.lua`) are included as examples.
+- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. Tests for `post_manager`, the diagnostic display logic, the on-screen log's message store and its two-finger gestures are included as examples.
 - **Window setup** with DefOS: the window opens at the `[display]` size, centered, with no visible jump. A development-only position override is explained in `main/main.script`.
 - **Global event passing**: `post_mgr` and `MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`.
 - **Diagnostic display** (debug builds): press the backquote key to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/diag_info.script`.
+- **On-screen log** (debug builds): press backslash, or tap with two fingers near the top of a touch screen, to show the latest `lout` messages in the top right corner. Press again within 1.5 seconds to show only the latest frame's messages, and after a longer pause to turn it off. Scroll with the up and down arrows, or drag with two fingers in the box. Checked on macOS, in a desktop browser and on an Android phone; iOS and mobile browsers are untested. It lives in `main/log_view.gui_script`.
 - **Poki SDK placeholder**: `util/poki_bridge.lua` gives you the gameplay start and stop calls and the commercial and rewarded ad breaks, so you can put them in place while developing. The Poki extension isn't included, so for now the calls only log in debug builds and breaks finish at once. Adding the [Poki SDK extension](https://defold.com/extension-poki-sdk/) as a dependency is meant to connect them in HTML5 builds; that hasn't been tried with this template.
 - **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
 - **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
@@ -31,9 +32,9 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 
 | Folder | Contents |
 |---|---|
-| `main/` | Entry collection and script, and the diagnostic display. It loads `game/game.collection`. |
+| `main/` | Entry collection and script, the diagnostic display and the on-screen log. It loads `game/game.collection`. |
 | `game/` | The game itself, the render script, input bindings and message IDs. |
-| `util/` | `lout`, `inspect`, `post_manager`, the diagnostic display logic and the Poki bridge. |
+| `util/` | `lout`, `inspect`, `post_manager`, the logic behind the diagnostic display and on-screen log, and the Poki bridge. |
 | `test/` | Unit tests and the collection that runs them. |
 | `tools/` | `defold.py`, the helper script. |
 | `web/` | HTML5 stylesheet. |

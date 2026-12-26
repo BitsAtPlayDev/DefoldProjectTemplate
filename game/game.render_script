@@ -9,6 +9,8 @@ local function is_editor()
 end
 _G.IS_EDITOR = is_editor()
 
+_G.IS_DEBUG = sys.get_engine_info().is_debug -- before lout, which reads it
+
 _G.lout = require("util.lout")
 _G.inspect = require("util.inspect")
 
@@ -29,7 +31,6 @@ _G.post_mgr = require("util.post_manager")
 post_mgr.init(MSG_ID)
 
 
-_G.IS_DEBUG = sys.get_engine_info().is_debug
 lout("IS_DEBUG", IS_DEBUG)
 lout("IS_EDITOR", IS_EDITOR)
 --[[ DAG ]]
