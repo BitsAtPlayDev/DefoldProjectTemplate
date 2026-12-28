@@ -83,5 +83,5 @@ end
 
 ------------------------------------------------------------------------------- on_message
 function on_message(self, message_id, message)
-	lout(fmt("on_message %s %s", message_id, inspect(message)))
+	lout(fmt("on_message %s %s", tostring(message_id), inspect(message)))
 end
