@@ -22,9 +22,11 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   Call `poki.start_play()` when the player is actually playing and `poki.stop_play()` as soon as
   play ends (death, pause, level end). Request `commercial_break` or `rewarded_break` only after
   stopping; during play it is an error in debug builds. Put what follows a break inside
-  `done()`, and keep the script that asked for it alive until then. The Poki extension is not
-  added yet: without it the calls only log, breaks finish at once, and debug builds grant
-  rewards. To add it, put `https://github.com/defold/extension-poki-sdk/archive/refs/tags/4.1.0.zip`
+  `done()`, which runs later, as the script that asked; if that script is deleted first, it is
+  skipped. `main.script` calls `poki.update(dt)`, which makes the SDK's break calls. The Poki
+  extension is not added yet: without it the calls only log, a break takes half a second in
+  debug builds, and debug builds grant rewards. If the SDK's promise fails, input stays
+  blocked. To add it, put `https://github.com/defold/extension-poki-sdk/archive/refs/tags/4.1.0.zip`
   in the `game.project` dependencies (check for a newer release first); not tried here.
 - Keep the boilerplate functions in `game/assets/scripts/game.script`; the user wants them
   there as a starting point. Don't tidy them away.
