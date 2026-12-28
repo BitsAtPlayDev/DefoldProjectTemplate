@@ -9,6 +9,7 @@ shared_state = 1
 width = 960
 height = 640
 high_dpi = 1
+dynamic_orientation = 1
 
 [defos]
 view_width = 960
