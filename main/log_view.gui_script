@@ -145,6 +145,7 @@ end
 function init(self)
 	if not IS_DEBUG then return end
 
+	gui.set_render_order(15) -- the highest, so the log is drawn over the game's own GUIs
 	size_log_box(self)
 	self.drag = 0 -- pixels dragged that have not yet made a whole line
 	self.touches = two_finger.new({ tap_time = 0.4, move_tolerance = 10 * pixels_per_point() })

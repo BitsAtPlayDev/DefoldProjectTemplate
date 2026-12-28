@@ -40,6 +40,11 @@ function M.update(state, touches, now)
 	-- first note where every finger is
 	for _, touch in ipairs(touches) do
 		local finger = state.fingers[touch.id]
+		if finger and touch.pressed then -- its release never arrived; forget it and start over
+			state.count = state.count - 1
+			state.gesture = nil
+			finger = nil
+		end
 		if not finger then
 			finger = { x0 = touch.screen_x, y0 = touch.screen_y }
 			state.fingers[touch.id] = finger
@@ -63,7 +68,7 @@ function M.update(state, touches, now)
 
 		if state.count == 2 and gesture.moved and not gesture.spoiled then
 			local y = average_y(state)
-			result = { kind = "drag", x = gesture.x, y = gesture.y, dy = y - gesture.last_y }
+			result = { kind = "drag", x = gesture.x, y = gesture.y, dy = y - (gesture.last_y or y) }
 			gesture.last_y = y
 		end
 	end
@@ -73,6 +78,8 @@ function M.update(state, touches, now)
 		if touch.released and state.fingers[touch.id] then
 			state.fingers[touch.id] = nil
 			state.count = state.count - 1
+			-- a finger landing elsewhere would shift the average, so measure afresh from there
+			if gesture then gesture.last_y = nil end
 		end
 	end
 

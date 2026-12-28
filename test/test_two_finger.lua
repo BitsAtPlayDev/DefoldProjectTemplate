@@ -86,5 +86,34 @@ return function()
 
 			assert_equal("tap", result.kind)
 		end)
+
+		test("does not jump when a finger lifts and lands elsewhere during a drag", function()
+			send(1, touch(1, 100, 500), touch(2, 200, 500))
+			send(1.1, touch(1, 100, 470), touch(2, 200, 470))
+			send(1.2, touch(1, 100, 470), touch(2, 200, 470, true))
+
+			local landed = send(1.3, touch(1, 100, 470), touch(2, 200, 770))
+			local moved = send(1.4, touch(1, 100, 460), touch(2, 200, 760))
+
+			assert_equal(0, landed.dy)
+			assert_equal(-10, moved.dy)
+		end)
+
+		test("recovers when a finger's release never arrived", function()
+			local function press(id, x, y)
+				local result = touch(id, x, y)
+				result.pressed = true
+				return result
+			end
+			send(1, press(1, 100, 500), press(2, 200, 500))
+			send(1.1, touch(1, 100, 500, true)) -- nothing more about finger 2
+
+			send(5, press(1, 300, 600))
+			send(5.05, touch(1, 300, 600), press(2, 400, 600))
+			local result = send(5.1, touch(1, 300, 600, true), touch(2, 400, 600, true))
+
+			assert_equal("tap", result.kind)
+			assert_equal(350, result.x)
+		end)
 	end)
 end
