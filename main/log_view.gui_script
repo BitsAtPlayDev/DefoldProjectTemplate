@@ -2,21 +2,23 @@
 -- log_view.gui_script
 --  Draws the on-screen log in the top right corner. The backslash key turns it on
 --  and switches display, and the up and down arrows scroll. On a touch screen a
---  two-finger tap near the top switches display, and a two-finger drag in the box
---  scrolls. The messages are kept by util/log_buffer. Debug builds only.
+--  two-finger tap at the top right switches display, and a two-finger drag in the box
+--  scrolls. A two-finger tap at the top left is passed on to diag_info. The messages
+--  are kept by util/log_buffer. Debug builds only.
 --
 local log_buffer = require("util.log_buffer")
 local two_finger = require("util.two_finger")
+local gui_text = require("util.gui_text")
 
 local KEY_CYCLE_LOG_MODE = hash("cycle_log_mode")
 local KEY_ARROW_UP = hash("arrow_up")
 local KEY_ARROW_DOWN = hash("arrow_down")
 local MULTITOUCH = hash("multitouch")
+local MSG_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 
 local SYSTEM = sys.get_sys_info()
-local IS_PHONE_APP = SYSTEM.system_name == "Android" or SYSTEM.system_name == "iPhone OS"
 -- a phone or tablet, whether running the app or in its browser
-local IS_MOBILE = IS_PHONE_APP or (SYSTEM.user_agent or ""):match("Mobi") ~= nil
+local IS_MOBILE = gui_text.IS_PHONE_APP or (SYSTEM.user_agent or ""):match("Mobi") ~= nil
 	or (SYSTEM.user_agent or ""):match("Android") ~= nil
 
 local TAP_ZONE = 0.25 -- a two-finger tap counts within this much of the top of the screen
@@ -27,8 +29,6 @@ local MARGIN = 8                                   -- between the box and the wi
 local PADDING = 6                                  -- between the box edge and the text
 local ROW_HEIGHT = 14
 local DIAG_HEIGHT = 50                             -- room for the diagnostic text above the log, on an upright phone
-local FONT_SIZE = 12                               -- the size of text on screen
-local LARGE_FONT_SIZE = 32                         -- log_view_large.font, for dense screens
 local LINES_PER_REPEAT = 3                         -- while an arrow is held down; a tap moves one line
 local LAST_FRAME_WIDTH = 320                       -- the last frame box has a fixed size
 local LAST_FRAME_ROWS = 8
@@ -36,27 +36,10 @@ local BACKGROUND = vmath.vector4(0, 0, 0, 0.6)     -- the last number is the opa
 local EDGE_BAR_HEIGHT = 2                          -- marks the oldest and newest message
 local EDGE_BAR_COLOR = vmath.vector4(1, 1, 1, 0.8) -- white, like the text
 
--- screen pixels in a point
-local function pixels_per_point()
-	-- phone apps report a display scale of 1, so go by the density; 160 dpi is one point
-	if IS_PHONE_APP then return window.get_display_density_scale(160) end
-	return window.get_display_scale()
-end
-
 -- a row of text inside the box, counted from the top. unit is GUI units per point.
 local function new_row(box, width, index, unit, points)
 	local y = -(PADDING + (index - 1) * ROW_HEIGHT) * unit
-	local row = gui.new_text_node(vmath.vector3(-width + PADDING * unit, y, 0), "")
-	gui.set_pivot(row, gui.PIVOT_NW)
-	-- the small font would blur if enlarged much, so dense screens use the large one
-	local scale = unit
-	if points > 1.5 then
-		gui.set_font(row, "large")
-		scale = unit * FONT_SIZE / LARGE_FONT_SIZE
-	else
-		gui.set_font(row, "default")
-	end
-	gui.set_scale(row, vmath.vector3(scale, scale, 1))
+	local row = gui_text.new_node(vmath.vector3(-width + PADDING * unit, y, 0), unit, points)
 	gui.set_inherit_alpha(row, false) -- the text stays solid on the translucent box
 	gui.set_parent(row, box)
 	return row
@@ -96,7 +79,7 @@ local function size_log_box(self)
 
 	-- the engine enlarges the GUI by this much to fit the window; unit undoes it
 	local fit = math.min(window_width / gui.get_width(), window_height / gui.get_height())
-	local points = pixels_per_point()
+	local points = gui_text.pixels_per_point()
 	local unit = points / fit
 
 	-- upright phones are narrow, so there the log takes the full width, below the diagnostic text
@@ -138,11 +121,15 @@ local function cycle_log_mode(self)
 	size_log_box(self) -- each mode has its own box size
 end
 
--- act on a two-finger gesture; returns true if it was meant for the log
+-- act on a two-finger gesture; returns true if it was meant for the log or the diagnostics
 local function on_gesture(self, gesture)
 	if gesture.kind == "tap" then
 		if gesture.y < self.window_height * (1 - TAP_ZONE) then return end
-		cycle_log_mode(self)
+		if gesture.x < self.window_width / 2 then
+			msg.post("#diag_info", MSG_CYCLE_DIAG_INFO)
+		else
+			cycle_log_mode(self)
+		end
 		return true
 	end
 
@@ -169,7 +156,7 @@ function init(self)
 	gui.set_render_order(15) -- the highest, so the log is drawn over the game's own GUIs
 	size_log_box(self)
 	self.drag = 0         -- pixels dragged that have not yet made a whole line
-	self.touches = two_finger.new({ tap_time = 0.4, move_tolerance = 10 * pixels_per_point() })
+	self.touches = two_finger.new({ tap_time = 0.4, move_tolerance = 10 * gui_text.pixels_per_point() })
 end
 
 ------------------------------------------------------------------------------- on_input

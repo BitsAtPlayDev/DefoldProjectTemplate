@@ -8,7 +8,7 @@ embedded_instances {
   "}\n"
   "components {\n"
   "  id: \"diag_info\"\n"
-  "  component: \"/main/diag_info.script\"\n"
+  "  component: \"/main/diag_info.gui\"\n"
   "}\n"
   "components {\n"
   "  id: \"main\"\n"

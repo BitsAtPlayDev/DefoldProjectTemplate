@@ -16,7 +16,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   in `final`, send with `post_mgr.msg(MSG_ID.X, data)`, and receive in `on_message`. Ordinary
   `msg.post` is fine between parents and children.
 - `main.script` takes input focus again in `late_update`, so it stays first in line for input.
-  `diag_info.script` and `log_view.gui` sit on the same game object, so their keys do too.
+  `diag_info.gui` and `log_view.gui` sit on the same game object, so their keys do too.
   Other scripts just acquire focus as usual.
 - Poki SDK: not included; add it only when a game is ready for it, and test it in an HTML5 build.
   The extension is `https://github.com/defold/extension-poki-sdk` (4.1.0 was current when
@@ -116,14 +116,15 @@ curl -sS -X POST "$G/input/key?keys=%7BKEY_SPACE%7D&client_id=claude&session_id=
 
 The game only reacts to inputs bound in `game/game.input_binding`. Currently: left mouse
 (`touch`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
-(`cycle_diag_info`), handled by `main/diag_info.script`; backslash (`cycle_log_mode`), the up and
+(`cycle_diag_info`), handled by `main/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
 down arrows (`arrow_up`, `arrow_down`) and multi-touch (`multitouch`), handled by
 `main/log_view.gui_script`. The backquote key starts the diagnostic
 display (frame rate). A press within `CYCLE_WINDOW` (1.5 s) of the last one moves to the next
 display (frame rate and memory, the engine profiler, then back to frame rate); a press after
-a longer gap turns it off. Debug builds only.
+a longer gap turns it off. Debug builds only. On a touch screen, a two-finger tap in the top
+quarter does the same: on the left half for the diagnostics, on the right half for the log.
 
-Backslash or a two-finger tap in the top quarter of the screen shows the on-screen log, with
+Backslash or a two-finger tap at the top right shows the on-screen log, with
 the same timing rule: the history first, then only the latest frame's messages. The arrows or
 a two-finger drag in the box scroll the history, and a bar along the top or bottom edge marks the
 oldest or newest message. The log takes `arrow_up` and `arrow_down`

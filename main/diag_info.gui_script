@@ -1,0 +1,146 @@
+--
+-- diag_info.gui_script
+--  Shows the frame rate and memory in the top left corner. The backquote key turns it on
+--  and switches display, as does a two-finger tap at the top left of a touch screen, which
+--  log_view recognizes and sends here as a message. Debug builds only.
+--
+lout("diag_info script loaded")
+
+local diag_state = require "util.diag_state"
+local gui_text = require "util.gui_text"
+
+------------------------------------------------------------------------------- locals
+local CYCLE_DIAG_INFO = hash("cycle_diag_info") -- the key's action, and the message from log_view
+
+local AVERAGE_WINDOW = 1.5 -- seconds of frames averaged for the frame rate
+local SPIKE_MS = 50        -- a frame slower than this (in ms) is logged
+local CYCLE_WINDOW = 1.5   -- a press within this many seconds of previous one shows next display; a longer interval turns off displays
+local MARGIN = 8           -- points between the text and the window edge
+local LINE_HEIGHT = 16     -- points per line
+
+local WHITE = vmath.vector4(1, 1, 1, 1)
+local BLACK = vmath.vector4(0, 0, 0, 1)
+-- black copies drawn first, one point away, give the text an outline so it
+-- stays readable on light and dark backgrounds
+local OUTLINE_OFFSETS = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }
+local MAX_LINES = 3
+
+-- memory in use now: the Lua heap in KB, and the whole app as the platform reports it in MB
+local function lua_kb() return collectgarbage("count") end
+local function proc_mb() return profiler.get_memory_usage() / (1024 * 1024) end
+
+-- make the text nodes for the current window size, replacing any made before.
+-- self.lines[1] is the top line: its four black copies, then the white text.
+local function make_lines(self)
+	local window_width, window_height = window.get_size()
+	self.window_width, self.window_height = window_width, window_height
+	if window_width == 0 or window_height == 0 then return end -- minimized
+
+	if self.corner then gui.delete_node(self.corner) end    -- the lines go with it
+
+	-- the engine enlarges the GUI by this much to fit the window; unit undoes it
+	local fit = math.min(window_width / gui.get_width(), window_height / gui.get_height())
+	local points = gui_text.pixels_per_point()
+	local unit = points / fit
+
+	-- an empty node in the top left corner of the window holds the lines
+	self.corner = gui.new_box_node(vmath.vector3(0, gui.get_height(), 0), vmath.vector3(0, 0, 0))
+	gui.set_xanchor(self.corner, gui.ANCHOR_LEFT)
+	gui.set_yanchor(self.corner, gui.ANCHOR_TOP)
+
+	local function new_copy(line, dx, dy, color)
+		local x, y = MARGIN + dx, -MARGIN - (line - 1) * LINE_HEIGHT + dy
+		local node = gui_text.new_node(vmath.vector3(x * unit, y * unit, 0), unit, points)
+		gui.set_color(node, color)
+		gui.set_parent(node, self.corner)
+		return node
+	end
+
+	self.lines = {}
+	for line = 1, MAX_LINES do
+		local copies = {}
+		for i, offset in ipairs(OUTLINE_OFFSETS) do
+			copies[i] = new_copy(line, offset[1], offset[2], BLACK)
+		end
+		copies[#copies + 1] = new_copy(line, 0, 0, WHITE)
+		self.lines[line] = copies
+	end
+end
+
+local function set_line(self, line, text)
+	for _, node in ipairs(self.lines[line]) do gui.set_text(node, text) end
+end
+
+-- the Lua heap in KB and the whole app in MB, for diag_state
+local function sample_memory() return lua_kb(), proc_mb() end
+
+local function cycle_diag_info(self)
+	local level = diag_state.press(self.diag)
+	profiler.enable_ui(level == diag_state.LEVEL_PROFILER)
+end
+
+------------------------------------------------------------------------------- init
+function init(self)
+	lout("diag_info init " .. msg.url())
+
+	self.diag = diag_state.new({
+		average_window = AVERAGE_WINDOW,
+		cycle_window = CYCLE_WINDOW,
+		sample_memory = sample_memory,
+	})
+
+	if IS_DEBUG then
+		gui.set_render_order(15) -- the highest, so the text is drawn over the game's own GUIs
+		make_lines(self)
+	end
+
+	msg.post(".", "acquire_input_focus")
+end
+
+------------------------------------------------------------------------------- final
+function final(self)
+	lout("diag_info final")
+	profiler.enable_ui(false)
+	msg.post(".", "release_input_focus")
+end
+
+------------------------------------------------------------------------------- on_input
+function on_input(self, action_id, action)
+	if action_id == nil then return end -- ignore mouse movements
+
+	-- check for debug hot-keys
+	if IS_DEBUG then
+		if action_id == CYCLE_DIAG_INFO and action.released then
+			cycle_diag_info(self)
+			return true
+		end
+	end
+end
+
+------------------------------------------------------------------------------- update
+function update(self, dt)
+	local d = self.diag
+	diag_state.update(d, dt)
+
+	-- the console keeps a history of slow frames, so you can tell when one happened
+	if IS_DEBUG and dt * 1000 > SPIKE_MS then
+		lout(fmt("frame spike: %.0f ms at %.1f s", dt * 1000, d.elapsed))
+	end
+
+	if not IS_DEBUG then return end
+
+	local window_width, window_height = window.get_size()
+	if window_width ~= self.window_width or window_height ~= self.window_height then make_lines(self) end
+	if not self.lines then return end -- the window started minimized
+
+	local show_memory = d.level == diag_state.LEVEL_MEMORY
+	local show_fps = show_memory or d.level == diag_state.LEVEL_FPS
+	set_line(self, 1, show_fps and fmt("FPS %.1f", d.fps) or "")
+	set_line(self, 2, show_memory and fmt("Lua %.0f KB (%+.0f KB/s)", d.lua_kb, d.lua_rate) or "")
+	set_line(self, 3, show_memory and fmt("Mem %.1f MB (%+.2f MB/s)", d.proc_mb, d.proc_rate) or "")
+end
+
+------------------------------------------------------------------------------- on_message
+function on_message(self, message_id, message)
+	if message_id == CYCLE_DIAG_INFO then cycle_diag_info(self) end
+end

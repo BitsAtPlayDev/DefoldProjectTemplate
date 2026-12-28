@@ -1,6 +1,6 @@
 --
 -- diag_state.lua
---  The numbers and rules behind main/diag_info.script. It makes no engine calls,
+--  The numbers and rules behind main/diag_info.gui_script. It makes no engine calls,
 --  so the unit tests can run it. The script draws it and passes in the memory sampler.
 --
 local M = {}
