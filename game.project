@@ -18,6 +18,7 @@ view_y = -1
 
 [android]
 input_method = HiddenInputField
+immersive_mode = 1
 
 [physics]
 gravity_y = -1000.0
