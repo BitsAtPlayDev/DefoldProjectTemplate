@@ -26,6 +26,7 @@ local TAP_ZONE = 0.25 -- a two-finger tap counts within this much of the top of 
 local MARGIN = 8                                   -- between the box and the window edges
 local PADDING = 6                                  -- between the box edge and the text
 local ROW_HEIGHT = 14
+local DIAG_HEIGHT = 50                             -- room for the diagnostic text above the log, on an upright phone
 local FONT_SIZE = 12                               -- the size of text on screen
 local LARGE_FONT_SIZE = 32                         -- log_view_large.font, for dense screens
 local LINES_PER_REPEAT = 3                         -- while an arrow is held down; a tap moves one line
@@ -98,6 +99,10 @@ local function size_log_box(self)
 	local points = pixels_per_point()
 	local unit = points / fit
 
+	-- upright phones are narrow, so there the log takes the full width, below the diagnostic text
+	local is_upright = IS_MOBILE and window_height > window_width
+	local top = is_upright and MARGIN + DIAG_HEIGHT or MARGIN
+
 	local mode = log_buffer.shared.mode
 	local width, height
 	if mode == log_buffer.MODE_LAST_FRAME then
@@ -107,10 +112,11 @@ local function size_log_box(self)
 		width = window_width / (IS_MOBILE and 2 or 3) / fit
 		height = window_height / 2 / fit
 	end
+	if is_upright then width = window_width / fit - 2 * MARGIN * unit end
 	-- anchored positions are stretched with the window, so undo that for the margin
 	local position = vmath.vector3(
 		gui.get_width() - MARGIN * points * gui.get_width() / window_width,
-		gui.get_height() - MARGIN * points * gui.get_height() / window_height, 0)
+		gui.get_height() - top * points * gui.get_height() / window_height, 0)
 
 	self.box = new_box(position, width, height)
 	self.rows = {}
@@ -122,7 +128,7 @@ local function size_log_box(self)
 
 	-- where the box is in screen pixels, for touches
 	self.box_left = window_width - MARGIN * points - width * fit
-	self.box_bottom = window_height - MARGIN * points - height * fit
+	self.box_bottom = window_height - top * points - height * fit
 	self.row_pixels = ROW_HEIGHT * points
 	gui.set_enabled(self.box, mode ~= log_buffer.MODE_OFF)
 end
@@ -200,7 +206,11 @@ function update(self, dt)
 
 	local window_width, window_height = window.get_size()
 	if window_width ~= self.window_width or window_height ~= self.window_height then
+		local old_rows = self.rows and #self.rows -- none yet if the window started minimized
 		size_log_box(self)
+		if old_rows and log_buffer.shared.mode == log_buffer.MODE_SCROLL then
+			log_buffer.keep_top(log_buffer.shared, old_rows, #self.rows)
+		end
 	end
 
 	local mode = log_buffer.shared.mode

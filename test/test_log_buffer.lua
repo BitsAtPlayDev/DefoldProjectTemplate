@@ -121,6 +121,34 @@ return function()
 			assert_true(newest)
 		end)
 
+		test("keeps the top line when the box changes size", function()
+			for i = 1, 5 do add(tostring(i)) end
+			log_buffer.scroll(state, 1, 3)
+			assert_equal("2 3 4", texts(log_buffer.visible(state, 3)))
+
+			log_buffer.keep_top(state, 3, 2)
+			assert_equal("2 3", texts(log_buffer.visible(state, 2)))
+			log_buffer.keep_top(state, 2, 3)
+			assert_equal("2 3 4", texts(log_buffer.visible(state, 3)))
+		end)
+
+		test("stays at the newest line when the box changes size", function()
+			for i = 1, 5 do add(tostring(i)) end
+
+			log_buffer.keep_top(state, 4, 2)
+
+			assert_equal("4 5", texts(log_buffer.visible(state, 2)))
+		end)
+
+		test("fills a taller box when there are too few newer lines", function()
+			for i = 1, 5 do add(tostring(i)) end
+			log_buffer.scroll(state, 1, 2)
+
+			log_buffer.keep_top(state, 2, 4)
+
+			assert_equal("2 3 4 5", texts(log_buffer.visible(state, 4)))
+		end)
+
 		---------------------------------------------------------------- last frame
 		test("returns the messages of the latest frame only", function()
 			add("a", 1)

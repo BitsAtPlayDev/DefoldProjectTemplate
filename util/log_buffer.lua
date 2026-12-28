@@ -71,6 +71,15 @@ function M.scroll(state, count, rows)
 	state.scroll = math.max(0, math.min(from + count, furthest))
 end
 
+-- call when the box changes from old_rows to new_rows, to keep the same line at the top.
+-- At the newest line the view stays there instead, and goes on following new messages.
+function M.keep_top(state, old_rows, new_rows)
+	local last = last_visible(state, old_rows)
+	if last == #state.lines then return end
+	local top = last - old_rows + 1
+	state.scroll = math.max(0, #state.lines - (top + new_rows - 1))
+end
+
 -- the entries logged in the latest frame that logged anything, oldest first
 function M.last_frame(state)
 	local lines = state.lines
