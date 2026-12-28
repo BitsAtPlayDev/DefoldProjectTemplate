@@ -1,4 +1,7 @@
 images {
   image: "/game/assets/images/logo.png"
 }
+images {
+  image: "/game/assets/images/white_box.png"
+}
 extrude_borders: 2
