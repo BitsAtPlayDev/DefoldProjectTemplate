@@ -125,7 +125,8 @@ a longer gap turns it off. Debug builds only.
 
 Backslash or a two-finger tap in the top quarter of the screen shows the on-screen log, with
 the same timing rule: the history first, then only the latest frame's messages. The arrows or
-a two-finger drag in the box scroll the history. The log takes `arrow_up` and `arrow_down`
+a two-finger drag in the box scroll the history, and a bar along the top or bottom edge marks the
+oldest or newest message. The log takes `arrow_up` and `arrow_down`
 only while it shows the history, so use those action names for game arrows too. Its sizes are
 constants at the top of the script. Multi-touch can't be sent through the bridge.
 Space and the wheel are not bound, so those examples need bindings

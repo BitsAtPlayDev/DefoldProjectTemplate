@@ -98,6 +98,29 @@ return function()
 			assert_equal("6 7", texts(log_buffer.visible(state, 2)))
 		end)
 
+		test("tells when the view is at the oldest or newest line", function()
+			local function ends()
+				local oldest, newest = log_buffer.at_ends(state, 2)
+				return (oldest and "oldest " or "") .. (newest and "newest" or "")
+			end
+			for i = 1, 4 do add(tostring(i)) end
+
+			assert_equal("newest", ends())
+			log_buffer.scroll(state, 1, 2)
+			assert_equal("", ends())
+			log_buffer.scroll(state, 1, 2)
+			assert_equal("oldest ", ends())
+		end)
+
+		test("is at both ends when every line fits", function()
+			add("1")
+
+			local oldest, newest = log_buffer.at_ends(state, 2)
+
+			assert_true(oldest)
+			assert_true(newest)
+		end)
+
 		---------------------------------------------------------------- last frame
 		test("returns the messages of the latest frame only", function()
 			add("a", 1)

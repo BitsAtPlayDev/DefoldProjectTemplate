@@ -41,15 +41,26 @@ function M.add(state, frame, pip, time, text)
 	state.scroll = math.min(state.scroll, #lines - 1)
 end
 
+-- the position of the last entry in view, in a box that holds this many rows
+local function last_visible(state, rows)
+	return math.max(#state.lines - state.scroll, math.min(rows, #state.lines))
+end
+
 -- the entries to show in a box that holds this many rows, oldest first
 function M.visible(state, rows)
 	local lines = state.lines
-	local last = math.max(#lines - state.scroll, math.min(rows, #lines))
+	local last = last_visible(state, rows)
 	local result = {}
 	for i = math.max(1, last - rows + 1), last do
 		result[#result + 1] = lines[i]
 	end
 	return result
+end
+
+-- whether the oldest entry is in view, and whether the newest is
+function M.at_ends(state, rows)
+	local last = last_visible(state, rows)
+	return last <= rows, last == #state.lines
 end
 
 -- move the view; a positive count goes back to older lines, a negative one to newer
