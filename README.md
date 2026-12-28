@@ -10,7 +10,6 @@ A starting point for Defold projects that work well with an AI coding assistant 
 - **Global event passing**: `post_mgr` and `MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`.
 - **Diagnostic display** (debug builds): press the backquote key to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/diag_info.script`.
 - **On-screen log** (debug builds): press backslash, or tap with two fingers near the top of a touch screen, to show the latest `lout` messages in the top right corner. Press again within 1.5 seconds to show only the latest frame's messages, and after a longer pause to turn it off. Scroll with the up and down arrows, or drag with two fingers in the box. Checked on macOS, in a desktop browser and on an Android phone; iOS and mobile browsers are untested. It lives in `main/log_view.gui_script`.
-- **Poki SDK placeholder**: `util/poki_bridge.lua` gives you the gameplay start and stop calls and the commercial and rewarded ad breaks, so you can put them in place while developing. The Poki extension isn't included, so for now the calls only log in debug builds and a break takes half a second with no ad. Adding the [Poki SDK extension](https://defold.com/extension-poki-sdk/) as a dependency is meant to connect them in HTML5 builds; that hasn't been tried with this template.
 - **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
 - **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
 - **Desktop bundle**: Project > Bundle in the editor builds a standalone app. The window opens centered and is brought to the front at startup. Checked on macOS with debug and release builds; Windows and Linux are untested. `CLAUDE.md` has the command an AI assistant can use to build one.
@@ -34,7 +33,7 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 |---|---|
 | `main/` | Entry collection and script, the diagnostic display and the on-screen log. It loads `game/game.collection`. |
 | `game/` | The game itself, the render script, input bindings and message IDs. |
-| `util/` | `lout`, `inspect`, `post_manager`, the logic behind the diagnostic display and on-screen log, and the Poki bridge. |
+| `util/` | `lout`, `inspect`, `post_manager`, and the logic behind the diagnostic display and on-screen log. |
 | `test/` | Unit tests and the collection that runs them. |
 | `tools/` | `defold.py`, the helper script. |
 | `web/` | HTML5 stylesheet. |

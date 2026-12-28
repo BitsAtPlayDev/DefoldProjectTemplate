@@ -16,18 +16,15 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   in `final`, send with `post_mgr.msg(MSG_ID.X, data)`, and receive in `on_message`. Ordinary
   `msg.post` is fine between parents and children.
 - `main.script` takes input focus again in `late_update`, so it stays first in line for input.
-  It consumes all input while an ad break is pending, and `diag_info.script` sits on the same
-  game object. Other scripts just acquire focus as usual.
-- All Poki SDK calls go through `util/poki_bridge.lua` (usage notes at the top of the file).
-  Call `poki.start_play()` when the player is actually playing and `poki.stop_play()` as soon as
-  play ends (death, pause, level end). Request `commercial_break` or `rewarded_break` only after
-  stopping; during play it is an error in debug builds. Put what follows a break inside
-  `done()`, which runs later, as the script that asked; if that script is deleted first, it is
-  skipped. `main.script` calls `poki.update(dt)`, which makes the SDK's break calls. The Poki
-  extension is not added yet: without it the calls only log, a break takes half a second in
-  debug builds, and debug builds grant rewards. If the SDK's promise fails, input stays
-  blocked. To add it, put `https://github.com/defold/extension-poki-sdk/archive/refs/tags/4.1.0.zip`
-  in the `game.project` dependencies (check for a newer release first); not tried here.
+  `diag_info.script` and `log_view.gui` sit on the same game object, so their keys do too.
+  Other scripts just acquire focus as usual.
+- Poki SDK: not included; add it only when a game is ready for it, and test it in an HTML5 build.
+  The extension is `https://github.com/defold/extension-poki-sdk` (4.1.0 was current when
+  checked). Call its gameplay start and stop when play really starts and ends (death, pause,
+  level end), and ask for ads only between rounds. Block input during an ad. Put what follows
+  an ad in its callback, and make the call from a script that won't be deleted, or the callback
+  never runs. An earlier wrapper, never tried with the real SDK, is in
+  DefoldProjectTemplate's own git history: `git show ceb1648:util/poki_bridge.lua`.
 - Keep the boilerplate functions in `game/assets/scripts/game.script`; the user wants them
   there as a starting point. Don't tidy them away.
 - In scripts, keep event functions in the order the engine calls them: `init`, `final`, then
