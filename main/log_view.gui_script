@@ -6,6 +6,8 @@
 --  scrolls. A two-finger tap at the top left is passed on to diag_info. The messages
 --  are kept by util/log_buffer. Debug builds only.
 --
+lout("log_view script loaded")
+
 local log_buffer = require("util.log_buffer")
 local two_finger = require("util.two_finger")
 local gui_text = require("util.gui_text")
@@ -156,12 +158,19 @@ end
 
 ------------------------------------------------------------------------------- init
 function init(self)
+	lout("log_view init " .. msg.url())
+
 	if not IS_DEBUG then return end
 
 	gui.set_render_order(15) -- the highest, so the log is drawn over the game's own GUIs
 	size_log_box(self)
 	self.drag = 0         -- pixels dragged that have not yet made a whole line
 	self.touches = two_finger.new({ tap_time = 0.4, move_tolerance = 10 * gui_text.pixels_per_point() })
+end
+
+------------------------------------------------------------------------------- final
+function final(self)
+	lout("log_view final")
 end
 
 ------------------------------------------------------------------------------- on_input
