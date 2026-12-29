@@ -14,10 +14,14 @@ embedded_instances {
   "  id: \"main\"\n"
   "  component: \"/main/main.script\"\n"
   "}\n"
-  "embedded_components {\n"
-  "  id: \"gamefactory\"\n"
-  "  type: \"collectionfactory\"\n"
-  "  data: \"prototype: \\\"/game/game.collection\\\"\\n"
+  ""
+}
+embedded_instances {
+  id: "game"
+  data: "embedded_components {\n"
+  "  id: \"proxy\"\n"
+  "  type: \"collectionproxy\"\n"
+  "  data: \"collection: \\\"/game/game.collection\\\"\\n"
   "\"\n"
   "}\n"
   ""

@@ -34,6 +34,7 @@ end
 ------------------------------------------------------------------------------- globals
 ------------------------------------------------------------------------------- locals
 local KEY_QUICK_EXIT = hash("quick_exit")
+local PROXY_LOADED = hash("proxy_loaded")
 
 local DESKTOP_SYSTEMS = { Darwin = true, Windows = true, Linux = true } -- sys.get_sys_info().system_name
 
@@ -45,10 +46,13 @@ function init(self)
 		defos.activate() -- bring the window to the front, once, at the start
 	end
 
+	-- The game runs in its own world, through a collection proxy on the "game" object. That object
+	-- needs input focus to pass input on. It asks before main, so main still gets input first.
+	msg.post("game", "acquire_input_focus")
 	msg.post(".", "acquire_input_focus")
 	-- msg.post( "@render:", "set_vsync", { vsync = 0 } )
 
-	collectionfactory.create("#gamefactory")
+	msg.post("game#proxy", "load") -- answers with proxy_loaded
 end
 
 ------------------------------------------------------------------------------- final
@@ -90,6 +94,8 @@ function late_update(self, dt)
 	-- Take focus again, which moves this game object back to the top of the input stack,
 	-- so its scripts get input before anything that acquired focus since.
 	--
+	-- This is about objects in main.collection. The game's scripts have their own line, behind main.
+	--
 	-- The last to ask is first in line, so an object that asks after this, in the same frame,
 	-- gets ahead of main for one frame. That only matters if it also consumes one of main's
 	-- keys. To avoid it, in other scripts:
@@ -99,6 +105,15 @@ function late_update(self, dt)
 end
 
 ------------------------------------------------------------------------------- on_message
-function on_message(self, message_id, message)
+function on_message(self, message_id, message, sender)
 	lout(fmt("on_message %s %s", tostring(message_id), inspect(message)))
+
+	-- The messages for the game's proxy, sent to "game#proxy" as in init:
+	--   load      loads the game, then answers with proxy_loaded
+	--   enable    starts it (calls init the first time), or continues after disable
+	--   disable   stops it completely and hides it
+	--   unload    ends it (calls final), then answers with proxy_unloaded
+	if message_id == PROXY_LOADED then
+		msg.post(sender, "enable") -- start the game
+	end
 end

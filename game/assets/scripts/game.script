@@ -26,11 +26,13 @@ end
 
 ------------------------------------------------------------------------------- init
 function init(self)
+	-- The game starts here. main.script loaded it through a collection proxy and enabled it.
 	lout("game init " .. msg.url())
 end
 
 ------------------------------------------------------------------------------- final
 function final(self)
+	-- The game ends here, when main.script unloads it or the app closes.
 	lout("game final")
 end
 
@@ -77,6 +79,9 @@ end
 
 ------------------------------------------------------------------------------- on_message
 function on_message(self, message_id, message, sender)
+	-- The proxy's messages (load, enable, disable and so on) don't arrive here. They go to the
+	-- proxy, and its answers go to main.script. The game only sees init and final.
+
 	-- Add message-handling code here
 	-- Learn more: https://defold.com/manuals/message-passing/
 	-- Remove this function if not needed

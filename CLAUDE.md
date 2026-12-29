@@ -4,7 +4,10 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 
 ## Project layout and conventions
 
-- `main/main.collection` loads `game/game.collection` through a collection factory in `main.script`.
+- `main.script` loads `game/game.collection` through a collection proxy (`main:/game#proxy`), so the
+  game has its own world and its time can be stopped on its own. The log, the diagnostics and the
+  camera stay in `main`. Messages between the two need the full address (`game:/...`, `main:/...`);
+  `post_mgr` works across both. `go.*` functions can't reach objects in the other world.
 - `game/game.render_script` defines the globals `lout`, `inspect`, `fmt`, `ffmt`, `IS_EDITOR`
   and `IS_DEBUG` (needs `script.shared_state = 1`). The user's additions are marked `--[[ DAG ]]`.
 - Log with `lout(...)` rather than `print`.
@@ -20,6 +23,8 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `diag_info.gui` and `log_view.gui` sit on the same game object, so their keys do too.
   Other scripts just acquire focus as usual. Scripts on one game object get input in the order
   they're listed in the collection, so `log_view` and `diag_info` get it before `main.script`.
+  They all get it, even if one returns true. That only keeps input from other objects, so the
+  proxy is on its own object, behind `main`.
 - `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
   gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
   `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` (`{device}`) on a change; read `input_device.current` in
