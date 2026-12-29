@@ -51,6 +51,66 @@ return function()
 			assert_same({ 0, 1 }, factors)
 		end)
 
+		test("steps for the frames asked, then stops", function()
+			game_pause.set("menu", true)
+			game_pause.step(2)
+			assert_same({ 0 }, factors)
+
+			game_pause.new_frame() -- the end of the frame with the key press
+			assert_same({ 0, 1 }, factors)
+			game_pause.new_frame() -- the game has run one frame
+			assert_same({ 0, 1 }, factors)
+			game_pause.new_frame() -- and two
+			assert_same({ 0, 1, 0 }, factors)
+
+			game_pause.new_frame()
+			assert_same({ 0, 1, 0 }, factors)
+			assert_true(game_pause.is_paused())
+		end)
+
+		test("ignores a step while running or already stepping", function()
+			game_pause.step(1)
+			game_pause.new_frame()
+			assert_same({}, factors)
+
+			game_pause.set("menu", true)
+			game_pause.step(1)
+			game_pause.new_frame()
+			game_pause.step(5) -- ignored
+			game_pause.new_frame()
+			assert_same({ 0, 1, 0 }, factors)
+		end)
+
+		test("keeps running when resumed during a step", function()
+			game_pause.set("menu", true)
+			game_pause.step(1)
+			game_pause.new_frame()
+			game_pause.set("menu", false)
+			game_pause.new_frame()
+			game_pause.new_frame()
+
+			assert_same({ 0, 1, 1 }, factors)
+		end)
+
+		test("tells why it is paused and how far it was stepped", function()
+			assert_nil(game_pause.get_info())
+
+			game_pause.set("menu", true)
+			game_pause.set("ad", true)
+			game_pause.step(2)
+			for _ = 1, 5 do game_pause.new_frame() end
+			local reasons, frames = game_pause.get_info()
+			assert_equal("ad, menu", reasons)
+			assert_equal(2, frames)
+
+			game_pause.set("menu", false)
+			game_pause.set("ad", false)
+			game_pause.set("ad", true)
+			reasons, frames = game_pause.get_info()
+			assert_equal("ad", reasons)
+			assert_equal(0, frames)
+		end)
+
 		test("ignores the same reason twice", function()
 			game_pause.set("menu", true)
 			game_pause.set("menu", true)

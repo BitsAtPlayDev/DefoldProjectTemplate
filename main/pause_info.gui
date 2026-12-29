@@ -1,0 +1,11 @@
+script: "/main/pause_info.gui_script"
+fonts {
+  name: "default"
+  font: "/main/log_view.font"
+}
+fonts {
+  name: "large"
+  font: "/main/log_view_large.font"
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

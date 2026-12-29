@@ -28,6 +28,10 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 - To pause the game, use `game_pause.set(reason, true)` and `false` (`util/game_pause.lua`). It runs
   again when no reason is left. It works through the proxy, so `update` still runs, with `dt` at 0.
   The game gets no input while paused, so it can miss the release of a key held at that moment.
+  In debug builds, `.` runs a paused game for one frame and `/` for 15 (`STEP_FRAMES` in
+  `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
+  reach the game. `main/pause_info.gui_script` shows the reason and the frames stepped at the
+  bottom of the screen, also in debug builds only.
 - `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
   gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
   `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` (`{device}`) on a change; read `input_device.current` in
@@ -141,7 +145,7 @@ The game only reacts to inputs bound in `game/game.input_binding`. For games: `u
 `left`, `right` (arrows, WASD, the left stick and the D-pad) and `primary` (Space, left mouse and
 the bottom gamepad button, X on PlayStation). The left mouse button sends both `touch` and
 `primary`, so handle only one of them for a click. Also: left mouse
-(`touch`), P (`pause`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
+(`touch`), P (`pause`), period and slash (`step_frame`, `step_far`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
 (`cycle_diag_info`), handled by `main/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
 down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
 `main/log_view.gui_script`. The backquote key starts the diagnostic

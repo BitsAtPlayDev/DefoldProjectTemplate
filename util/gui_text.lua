@@ -1,7 +1,7 @@
 --
 -- gui_text.lua
---  Text for the debug displays (main/log_view and main/diag_info), sized in screen points:
---  pixels times the display scale or density. It stays the same size, and sharp, however big
+--  Text for the debug displays (log_view, diag_info and pause_info in main), sized in screen
+--  points: pixels times the display scale or density. It stays the same size, and sharp, however big
 --  the window is. The GUI scene needs the fonts "default" (log_view.font) and "large"
 --  (log_view_large.font).
 --

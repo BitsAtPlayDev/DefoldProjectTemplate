@@ -47,6 +47,14 @@ key_trigger {
   action: "pause"
 }
 key_trigger {
+  input: KEY_PERIOD
+  action: "step_frame"
+}
+key_trigger {
+  input: KEY_SLASH
+  action: "step_far"
+}
+key_trigger {
   input: KEY_SPACE
   action: "primary"
 }
