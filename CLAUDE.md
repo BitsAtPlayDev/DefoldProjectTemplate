@@ -18,7 +18,8 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `msg.post` is fine between parents and children.
 - `main.script` takes input focus again in `late_update`, so it stays first in line for input.
   `diag_info.gui` and `log_view.gui` sit on the same game object, so their keys do too.
-  Other scripts just acquire focus as usual.
+  Other scripts just acquire focus as usual. Scripts on one game object get input in the order
+  they're listed in the collection, so `log_view` and `diag_info` get it before `main.script`.
 - `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
   gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
   `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` (`{device}`) on a change; read `input_device.current` in
@@ -146,9 +147,17 @@ the same timing rule: the history first, then only the latest frame's messages. 
 a two-finger drag in the box scroll the history, and a bar along the top or bottom edge marks the
 oldest or newest message. The log takes `up` and `down`
 only while it shows the history, so the game doesn't get them then. Its sizes are
-constants at the top of the script. Multi-touch can't be sent through the bridge.
+constants at the top of the script. Two-finger gestures also reach the game: the first finger
+lands before the second, so holding it back would delay every touch. Single taps weren't used
+because they would clash with a game's corner buttons. Multi-touch can't be sent through the bridge.
 The wheel is not bound, so that example needs a binding
 added first. See https://github.com/defold/extension-automation-bridge.
+
+To imitate turning a phone, resize the desktop window:
+
+```bash
+curl -sS -X PUT "$G/screen?width=360&height=640"
+```
 
 ## Unit tests
 
@@ -187,6 +196,29 @@ Checked on macOS: debug and release both run, with `IS_EDITOR` false. `main.scri
 engine already does that (even `open -g` ends up in front), so the call could not be shown to
 matter there; Windows and Linux are untested.
 
+## Android phone
+
+Build the package as above. USB debugging must be on. `adb` comes with the Android SDK.
+
+```bash
+adb install -r <file>.apk
+```
+
+```bash
+adb shell monkey -p com.example.todo -c android.intent.category.LAUNCHER 1
+```
+
+- After installing, wait about 3 seconds and start the game only if it isn't already in front.
+  Starting it straight away crashed it once.
+- `com.example.todo` is Defold's default package name, used because `game.project` doesn't set
+  one. A game needs its own, as `package` under `[android]`.
+- Screenshot: `adb exec-out screencap -p > file.png`, saved outside the project.
+- The Automation Bridge works there too: `adb forward tcp:58001 tcp:8001`, then
+  `G="http://127.0.0.1:58001/automation-bridge/v2"`. Afterwards run
+  `adb forward --remove tcp:58001`.
+- `lout` output doesn't reach logcat; use the on-screen log.
+- Two-finger gestures and turning the phone need a person.
+
 ## HTML5
 
 ```bash
@@ -205,6 +237,11 @@ keyboard input works in Claude's built-in browser (confirmed by the user).
   down and up did register (mouse press, Space hold). Repeated key presses closer than
   about 1 second apart were dropped (only the first arrived); with 1.2 s between them
   they all registered. That is too slow for a quick double tap in the browser here.
+- Show the browser pane before judging the frame rate; a hidden page is slowed to about 31 a second.
+- A browser that was already open when a gamepad was plugged in may not see it. Quit the browser
+  completely and reopen it.
+- To simulate a gamepad, replace `navigator.getGamepads` and send a `gamepadconnected` event. When
+  releasing a stick, pass through halfway; jumping straight to the center once hid a bug.
 
 ## Other endpoints
 
