@@ -9,6 +9,7 @@ local test_diag_state = require "test.test_diag_state"
 local test_log_buffer = require "test.test_log_buffer"
 local test_two_finger = require "test.test_two_finger"
 local test_input_device = require "test.test_input_device"
+local test_stick_presses = require "test.test_stick_presses"
 
 ------------------------------------------------------------------------------- init
 function init(self)
@@ -20,5 +21,6 @@ function init(self)
 	deftest.add(test_log_buffer)
 	deftest.add(test_two_finger)
 	deftest.add(test_input_device)
+	deftest.add(test_stick_presses)
 	deftest.run()
 end

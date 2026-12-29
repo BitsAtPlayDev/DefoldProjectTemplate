@@ -25,6 +25,10 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `init`. It starts as "keyboard" until the first input, on phones too. A press or click switches
   at once; the mouse must travel `MOVE_DISTANCE` (40 pixels) with no other input in between, so a
   bump doesn't.
+- For menus and other one-step controls, use `util/stick_presses.lua` instead of `action.pressed`, which
+  needs a stick push past 90% and can fire several times for one push. For smooth movement, use
+  `action.value`. In `game.input_binding`, list a stick after any button or D-pad with the same
+  action, or the engine (1.14.2) may not report the stick's return.
 - Engine bug in Android apps (1.14.2): a gamepad's sticks, triggers and D-pad also arrive as mouse
   movement (`action_id == nil`, `source` "mouse") that jumps to the top left corner. Game code that
   follows the pointer must ignore it. `input_device` counts only clicks as the mouse there.

@@ -3,6 +3,8 @@
 --  Keeps track of which device the player is using, so a game can show matching prompts.
 --  main.script passes it every input and sends MAIN_MSG_ID.INPUT_DEVICE_CHANGED on a change.
 --
+local stick = require("util.stick_presses")
+
 local M = {}
 
 M.KEYBOARD = "keyboard"
@@ -48,7 +50,7 @@ end
 
 -- call for every input, mouse movements included, with the time in seconds.
 -- Returns the new device if the player switched, otherwise nil.
-function M.update(action, now)
+function M.update(action_id, action, now)
 	-- skip the multi-touch action: a finger also arrives as a click from "touch", and in an
 	-- Android app a mouse click arrives here too, as if it were a finger
 	if action.touch then return end
@@ -56,10 +58,11 @@ function M.update(action, now)
 	local device = DEVICES[action.source]
 	if not device then return end
 
-	local is_used = action.pressed
+	local is_used
 	if device == M.MOUSE and action.pressed == nil then -- a movement, not a button
 		is_used = has_traveled(action, now)
 	else
+		is_used = stick.is_pressed(action_id, action)
 		M.distance = 0 -- a key or stick that is held down also gets here, every frame
 	end
 
