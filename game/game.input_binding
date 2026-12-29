@@ -43,6 +43,10 @@ key_trigger {
   action: "right"
 }
 key_trigger {
+  input: KEY_P
+  action: "pause"
+}
+key_trigger {
   input: KEY_SPACE
   action: "primary"
 }

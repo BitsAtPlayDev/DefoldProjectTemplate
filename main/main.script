@@ -26,6 +26,7 @@ lout("main script loaded")
 
 local input_device = require("util.input_device")
 local stick = require("util.stick_presses")
+local game_pause = require("util.game_pause")
 
 if not _G.IS_DEBUG then
 	assert = function(...) return ... end -- disable asserts, keep the return values
@@ -33,6 +34,11 @@ end
 
 ------------------------------------------------------------------------------- globals
 ------------------------------------------------------------------------------- locals
+-- objects in main.collection; if one is renamed there, change it here too
+local GAME = "game"             -- passes input to the game
+local GAME_PROXY = "game#proxy" -- runs the game
+
+local KEY_PAUSE = hash("pause")
 local KEY_QUICK_EXIT = hash("quick_exit")
 local PROXY_LOADED = hash("proxy_loaded")
 
@@ -48,11 +54,12 @@ function init(self)
 
 	-- The game runs in its own world, through a collection proxy on the "game" object. That object
 	-- needs input focus to pass input on. It asks before main, so main still gets input first.
-	msg.post("game", "acquire_input_focus")
+	msg.post(GAME, "acquire_input_focus")
 	msg.post(".", "acquire_input_focus")
 	-- msg.post( "@render:", "set_vsync", { vsync = 0 } )
 
-	msg.post("game#proxy", "load") -- answers with proxy_loaded
+	game_pause.init(msg.url(GAME), msg.url(GAME_PROXY))
+	msg.post(GAME_PROXY, "load") -- answers with proxy_loaded
 end
 
 ------------------------------------------------------------------------------- final
@@ -77,6 +84,10 @@ function on_input(self, action_id, action)
 			msg.post("@system:", "exit", { code = 0 })
 			return true
 		end
+	end
+	if action_id == KEY_PAUSE and action.pressed then
+		game_pause.toggle("pause key")
+		return true
 	end
 	if action_id == hash("touch") and action.pressed then
 		lout("Touch!")
@@ -108,7 +119,7 @@ end
 function on_message(self, message_id, message, sender)
 	lout(fmt("on_message %s %s", tostring(message_id), inspect(message)))
 
-	-- The messages for the game's proxy, sent to "game#proxy" as in init:
+	-- The messages for the game's proxy, sent to GAME_PROXY as in init:
 	--   load      loads the game, then answers with proxy_loaded
 	--   enable    starts it (calls init the first time), or continues after disable
 	--   disable   stops it completely and hides it
