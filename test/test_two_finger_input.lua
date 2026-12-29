@@ -1,10 +1,10 @@
 --
--- test_two_finger.lua
+-- test_two_finger_input.lua
 --
-local two_finger = require "util.two_finger"
+local two_finger = require "util.two_finger_input"
 
 return function()
-	describe("two_finger", function()
+	describe("two_finger_input", function()
 		local state
 
 		local function touch(id, x, y, released)

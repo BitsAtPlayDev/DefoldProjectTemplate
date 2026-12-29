@@ -1,5 +1,5 @@
 --
--- two_finger.lua
+-- two_finger_input.lua
 --  Recognizes a two-finger tap and a two-finger drag from a stream of touches.
 --  It makes no engine calls, so the unit tests can run it. Positions are screen
 --  pixels with y going up, as Defold reports them.

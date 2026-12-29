@@ -9,7 +9,7 @@
 lout("log_view script loaded")
 
 local log_buffer = require("util.log_buffer")
-local two_finger = require("util.two_finger")
+local two_finger = require("util.two_finger_input")
 local gui_text = require("util.gui_text")
 local stick = require("util.stick_presses")
 
