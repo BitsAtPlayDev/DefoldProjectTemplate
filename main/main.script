@@ -24,6 +24,8 @@
 --
 lout("main script loaded")
 
+local input_device = require("util.input_device")
+
 if not _G.IS_DEBUG then
 	assert = function(...) return ... end -- disable asserts, keep the return values
 end
@@ -56,6 +58,12 @@ end
 
 ------------------------------------------------------------------------------- on_input
 function on_input(self, action_id, action)
+	local new_device = input_device.update(action, socket.gettime())
+	if new_device then
+		lout("input device: " .. new_device)
+		post_mgr.msg(MAIN_MSG_ID.INPUT_DEVICE_CHANGED, { device = new_device })
+	end
+
 	if action_id == nil then return end -- ignore mouse movements
 
 	-- check for debug hot-keys

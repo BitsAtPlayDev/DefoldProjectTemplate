@@ -11,13 +11,23 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 - In debug builds `lout` also keeps the last 200 lines in `util/log_buffer.lua`, which
   `main/log_view.gui_script` shows on screen (top right). Only `lout` messages appear there.
 - For events between unrelated objects, use the globals `post_mgr` (`util/post_manager.lua`) and
-  `MSG_ID` (`game/game_message_ids.lua`), also set up in the render script. Add new IDs to that
-  file. Call `post_mgr.add_receiver(MSG_ID.X)` in `init` and `post_mgr.remove_receiver(MSG_ID.X)`
-  in `final`, send with `post_mgr.msg(MSG_ID.X, data)`, and receive in `on_message`. Ordinary
+  `GAME_MSG_ID` (`game/game_message_ids.lua`), also set up in the render script. Add new IDs to that
+  file. System messages that suit any game are in `MAIN_MSG_ID` (`main/main_message_ids.lua`)
+  instead, and work the same way. Call `post_mgr.add_receiver(GAME_MSG_ID.X)` in `init` and `post_mgr.remove_receiver(GAME_MSG_ID.X)`
+  in `final`, send with `post_mgr.msg(GAME_MSG_ID.X, data)`, and receive in `on_message`. Ordinary
   `msg.post` is fine between parents and children.
 - `main.script` takes input focus again in `late_update`, so it stays first in line for input.
   `diag_info.gui` and `log_view.gui` sit on the same game object, so their keys do too.
   Other scripts just acquire focus as usual.
+- `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
+  gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
+  `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` (`{device}`) on a change; read `input_device.current` in
+  `init`. It starts as "keyboard" until the first input, on phones too. A press or click switches
+  at once; the mouse must travel `MOVE_DISTANCE` (40 pixels) with no other input in between, so a
+  bump doesn't.
+- Engine bug in Android apps (1.14.2): a gamepad's sticks, triggers and D-pad also arrive as mouse
+  movement (`action_id == nil`, `source` "mouse") that jumps to the top left corner. Game code that
+  follows the pointer must ignore it. `input_device` counts only clicks as the mouse there.
 - Poki SDK: not included; add it only when a game is ready for it, and test it in an HTML5 build.
   The extension is `https://github.com/defold/extension-poki-sdk` (4.1.0 was current when
   checked). Call its gameplay start and stop when play really starts and ends (death, pause,
@@ -114,10 +124,13 @@ curl -sS -X POST "$G/input/click?x=480&y=100&client_id=claude&session_id=test"
 curl -sS -X POST "$G/input/key?keys=%7BKEY_SPACE%7D&client_id=claude&session_id=test"
 ```
 
-The game only reacts to inputs bound in `game/game.input_binding`. Currently: left mouse
+The game only reacts to inputs bound in `game/game.input_binding`. For games: `up`, `down`,
+`left`, `right` (arrows, WASD, the left stick and the D-pad) and `primary` (Space, left mouse and
+the bottom gamepad button, X on PlayStation). The left mouse button sends both `touch` and
+`primary`, so handle only one of them for a click. Also: left mouse
 (`touch`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
 (`cycle_diag_info`), handled by `main/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
-down arrows (`arrow_up`, `arrow_down`) and multi-touch (`multitouch`), handled by
+down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
 `main/log_view.gui_script`. The backquote key starts the diagnostic
 display (frame rate). A press within `CYCLE_WINDOW` (1.5 s) of the last one moves to the next
 display (frame rate and memory, the engine profiler, then back to frame rate); a press after
@@ -127,10 +140,10 @@ quarter does the same: on the left half for the diagnostics, on the right half f
 Backslash or a two-finger tap at the top right shows the on-screen log, with
 the same timing rule: the history first, then only the latest frame's messages. The arrows or
 a two-finger drag in the box scroll the history, and a bar along the top or bottom edge marks the
-oldest or newest message. The log takes `arrow_up` and `arrow_down`
-only while it shows the history, so use those action names for game arrows too. Its sizes are
+oldest or newest message. The log takes `up` and `down`
+only while it shows the history, so the game doesn't get them then. Its sizes are
 constants at the top of the script. Multi-touch can't be sent through the bridge.
-Space and the wheel are not bound, so those examples need bindings
+The wheel is not bound, so that example needs a binding
 added first. See https://github.com/defold/extension-automation-bridge.
 
 ## Unit tests

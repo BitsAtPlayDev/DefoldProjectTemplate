@@ -39,7 +39,7 @@ end
 
 
 ------------------------------------------------------------------------------- remove_receiver
----@param msg_id msg_id
+---@param msg_id any
 ---@param receiver_url url? defaults to the calling script
 M.remove_receiver = function( msg_id, receiver_url )
   assert( msg_id, "message id is nil" )

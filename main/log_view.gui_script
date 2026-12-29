@@ -13,8 +13,8 @@ local two_finger = require("util.two_finger")
 local gui_text = require("util.gui_text")
 
 local KEY_CYCLE_LOG_MODE = hash("cycle_log_mode")
-local KEY_ARROW_UP = hash("arrow_up")
-local KEY_ARROW_DOWN = hash("arrow_down")
+local ACTION_UP = hash("up")
+local ACTION_DOWN = hash("down")
 local MULTITOUCH = hash("multitouch")
 local MSG_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 
@@ -190,11 +190,11 @@ function on_input(self, action_id, action)
 
 	-- the arrows scroll the log, and are kept from the game, only while it is showing
 	if log_buffer.shared.mode ~= log_buffer.MODE_SCROLL then return end
-	if action_id == KEY_ARROW_UP or action_id == KEY_ARROW_DOWN then
+	if action_id == ACTION_UP or action_id == ACTION_DOWN then
 		if action.pressed or action.repeated then -- repeated: the key is held down
 			-- the first press counts as a repeat too, so test for pressed
 			local lines = action.pressed and 1 or LINES_PER_REPEAT
-			local count = action_id == KEY_ARROW_UP and lines or -lines
+			local count = action_id == ACTION_UP and lines or -lines
 			log_buffer.scroll(log_buffer.shared, count, #self.rows)
 		end
 		return true
