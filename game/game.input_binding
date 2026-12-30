@@ -47,6 +47,10 @@ key_trigger {
   action: "pause"
 }
 key_trigger {
+  input: KEY_R
+  action: "restart"
+}
+key_trigger {
   input: KEY_PERIOD
   action: "step_frame"
 }

@@ -4,5 +4,6 @@
 --
 ---@enum main_msg_id
 return {
+  RESTART_GAME = hash("restart_game"),                  -- nil, starts the game over, see main.script
   INPUT_DEVICE_CHANGED = hash("input_device_changed")   -- {device:string}, see util/input_device.lua
 }

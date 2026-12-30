@@ -33,6 +33,12 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
   reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
   bottom of the screen, also in debug builds only.
+- To start the game over, send `post_mgr.msg(MAIN_MSG_ID.RESTART_GAME)` from any script, or press R
+  in a debug build. `main.script` unloads the game and loads it again: every game script gets
+  `final` and `init`, and the variables at the top of its file start over. Values in Lua modules are
+  not reset, sounds keep playing, and the player's own pause ends; any other pause reason stays
+  until it is taken away. The screen shows only the background for one frame. Game scripts must call
+  `post_mgr.remove_receiver` in `final`, or the next `init` stops with "duplicate receiver url".
 - Play sounds with `game_sound.play("name")` (`util/game_sound.lua`), from any script. The names are
   the component ids in `game/game_sounds.go`; that object is in `main`, so sounds carry on when the game
   is unloaded. Silence everything with `game_sound.set_silent(reason, true)`, for ads or a sound
@@ -161,7 +167,7 @@ The game only reacts to inputs bound in `game/game.input_binding`. For games: `u
 the bottom gamepad button, X on PlayStation). The left mouse button sends both `touch` and
 `primary`, so handle only one of them for a click. Also: left mouse
 (`touch`), which only `game.script` uses, for the "Touch!" message and click that show input and
-sound work; P (`pause`), period and slash (`step_frame`, `step_far`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
+sound work; P (`pause`), period and slash (`step_frame`, `step_far`), R (`restart`, debug builds only) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
 (`cycle_diag_info`), handled by `main/debug/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
 down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
 `main/debug/log_view.gui_script`. The backquote key starts the diagnostic
