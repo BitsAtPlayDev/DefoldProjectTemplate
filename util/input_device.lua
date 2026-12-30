@@ -3,6 +3,20 @@
 --  Keeps track of which device the player is using, so a game can show matching prompts.
 --  main.script passes it every input and sends MAIN_MSG_ID.INPUT_DEVICE_CHANGED on a change.
 --
+--  A game only reads M.current, for example when a sign with a button prompt appears, and
+--  listens for the message in case the player switches:
+--
+--    local input_device = require("util.input_device")
+--    show_prompt(input_device.current)                           -- in init
+--    post_mgr.add_receiver(MAIN_MSG_ID.INPUT_DEVICE_CHANGED)     -- in init
+--    post_mgr.remove_receiver(MAIN_MSG_ID.INPUT_DEVICE_CHANGED)  -- in final
+--
+--    if message_id == MAIN_MSG_ID.INPUT_DEVICE_CHANGED then      -- in on_message
+--      show_prompt(message.device)
+--    end
+--
+--  To compare, use the names below: input_device.current == input_device.GAMEPAD
+--
 local stick = require("util.stick_presses")
 
 local M = {}
