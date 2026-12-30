@@ -160,7 +160,8 @@ The game only reacts to inputs bound in `game/game.input_binding`. For games: `u
 `left`, `right` (arrows, WASD, the left stick and the D-pad) and `primary` (Space, left mouse and
 the bottom gamepad button, X on PlayStation). The left mouse button sends both `touch` and
 `primary`, so handle only one of them for a click. Also: left mouse
-(`touch`), P (`pause`), period and slash (`step_frame`, `step_far`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
+(`touch`), which only `game.script` uses, for the "Touch!" message and click that show input and
+sound work; P (`pause`), period and slash (`step_frame`, `step_far`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
 (`cycle_diag_info`), handled by `main/debug/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
 down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
 `main/debug/log_view.gui_script`. The backquote key starts the diagnostic

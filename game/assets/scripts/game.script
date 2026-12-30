@@ -3,6 +3,8 @@
 --
 lout("game script loaded")
 
+local game_sound = require("util.game_sound")
+
 ------------------------------------------------------------------------------- debug
 go.property("show_game_area", false) -- tick in the editor to show the outline (debug builds only)
 
@@ -28,20 +30,27 @@ end
 function init(self)
 	-- The game starts here. main.script loaded it through a collection proxy and enabled it.
 	lout("game init " .. msg.url())
+
+	msg.post(".", "acquire_input_focus")
 end
 
 ------------------------------------------------------------------------------- final
 function final(self)
 	-- The game ends here, when main.script unloads it or the app closes.
 	lout("game final")
+	msg.post(".", "release_input_focus")
 end
 
 ------------------------------------------------------------------------------- on_input
 function on_input(self, action_id, action)
+	-- Only shows that input and sound work. Remove it when you start on your game.
+	if action_id == hash("touch") and action.pressed then
+		lout("Touch!")
+		game_sound.play("click")
+	end
+
 	-- Add input-handling code here. The game object this script is attached to
-	-- must have acquired input focus:
-	--
-	--    msg.post(".", "acquire_input_focus")
+	-- must have acquired input focus, as init does.
 	--
 	-- All mapped input bindings will be received. Mouse and touch input will
 	-- be received regardless of where on the screen it happened.
