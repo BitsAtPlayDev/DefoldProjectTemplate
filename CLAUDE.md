@@ -33,6 +33,20 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
   reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
   bottom of the screen, also in debug builds only.
+- Play sounds with `game_sound.play("name")` (`util/game_sound.lua`), from any script. The names are
+  the component ids in `game/game_sounds.go`; that object is in `main`, so sounds carry on when the game
+  is unloaded. Silence everything with `game_sound.set_silent(reason, true)`, for ads or a sound
+  setting. `main.script` pauses the sounds with the game; Defold alone keeps playing them. When
+  checking with `sound.get_peak`, note that it freezes at its last value once nothing is playing.
+  Heard by the user: on Android, sound stops by itself when the app is in the background or the
+  screen is off, and then carries on; in Chrome it starts at the first click (Defold does this by
+  itself) and stops when the tab is hidden. It keeps playing when another app is in front of the
+  desktop build or of a visible browser window.
+- `sample_frame_count = 512` in `game.project` shortens the wait before a sound is heard: in a
+  browser from about 75 to 43 ms. At 384 and 256 there were gaps in the sound. If a slow device
+  crackles, try 1024. No crackling on the Pixel 7.
+- If sound comes late, check the output first. A Bluetooth speaker added about 240 ms, and in a
+  browser Defold then also lengthens its own queue. On the Mac's own speaker it was instant.
 - `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
   gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
   `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` (`{device}`) on a change; read `input_device.current` in

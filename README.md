@@ -5,12 +5,13 @@ A starting point for Defold projects that work well with an AI coding assistant 
 ## What's included
 
 - **Automation Bridge** (debug builds): lets a script or an AI assistant take screenshots and send input to the running game. `python3 tools/defold.py screenshot` and `stop` use it.
-- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. Tests for `post_manager`, the diagnostic display logic, the on-screen log's message store, its two-finger gestures, the input device tracking, the stick presses and pausing are included as examples.
+- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. Tests for `post_manager`, the diagnostic display logic, the on-screen log's message store, its two-finger gestures, the input device tracking, the stick presses, pausing and sound are included as examples.
 - **Window setup** with DefOS: the window opens at the `[display]` size, centered, with no visible jump. A development-only position override is explained in `main/main.script`.
 - **Global event passing**: `post_mgr` and `GAME_MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`. System messages that suit any game are in `MAIN_MSG_ID`, from `main/main_message_ids.lua`.
 - **Basic controls**: `up`, `down`, `left`, `right` and `primary` work with the keyboard (arrows or WASD, and Space), the mouse (left button for `primary`) and a gamepad (left stick or D-pad, and the bottom button).
 - **Clean stick presses**: `util/stick_presses.lua` turns a gamepad stick into one press for each push, for menus and other one-step controls.
 - **Pausing**: P pauses and resumes the game. `util/game_pause.lua` keeps it paused until every reason for it (a menu, an ad) is gone. In debug builds, `.` steps through the paused game one frame at a time, and `/` a quarter of a second, and a message at the bottom of the screen says that it's paused.
+- **Sound**: `util/game_sound.lua` plays the sounds in `game/game_sounds.go` by name, stops them while the game is paused, and can silence them all, for ads or a sound setting. A click or touch plays a short click, so you can hear that sound works.
 - **Input device tracking**: `util/input_device.lua` knows whether the player is using the keyboard, mouse, touch or a gamepad, and `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` is sent when they switch, so a game can show matching prompts.
 - **Diagnostic display** (debug builds): press the backquote key, or tap with two fingers at the top left of a touch screen, to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/debug/diag_info.gui_script`.
 - **On-screen log** (debug builds): press backslash, or tap with two fingers at the top right of a touch screen, to show the latest `lout` messages in the top right corner. Press again within 1.5 seconds to show only the latest frame's messages, and after a longer pause to turn it off. Scroll with the up and down arrows, or drag with two fingers in the box; a bar along the top or bottom edge means you've reached the oldest or newest message. Checked on macOS, in a desktop browser and on an Android phone; iOS and mobile browsers are untested. It lives in `main/debug/log_view.gui_script`.
@@ -38,7 +39,7 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 | `main/` | Entry collection and script. It loads `game/game.collection`. |
 | `main/debug/` | Tools for making the game, active only in debug builds: the diagnostic display, the on-screen log and the pause message. |
 | `game/` | The game itself, the render script, input bindings and message IDs. |
-| `util/` | Modules for the game to use: `lout`, `inspect`, `post_manager`, input devices, stick presses and pausing. |
+| `util/` | Modules for the game to use: `lout`, `inspect`, `post_manager`, input devices, stick presses, pausing and sound. |
 | `test/` | Unit tests and the collection that runs them. |
 | `tools/` | `defold.py`, the helper script. |
 | `web/` | HTML5 stylesheet. |

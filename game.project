@@ -26,6 +26,9 @@ immersive_mode = 1
 gravity_y = -1000.0
 scale = 0.01
 
+[sound]
+sample_frame_count = 512
+
 [html5]
 scale_mode = fit
 cssfile = /web/theme.css
