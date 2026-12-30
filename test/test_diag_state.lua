@@ -1,7 +1,7 @@
 --
 -- test_diag_state.lua
 --
-local diag_state = require "util.diag_state"
+local diag_state = require "main.debug.diag_state"
 
 local OFF = diag_state.LEVEL_OFF
 local FPS = diag_state.LEVEL_FPS

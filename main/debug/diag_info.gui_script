@@ -6,8 +6,8 @@
 --
 lout("diag_info script loaded")
 
-local diag_state = require "util.diag_state"
-local gui_text = require "util.gui_text"
+local diag_state = require "main.debug.diag_state"
+local gui_text = require "main.debug.gui_text"
 
 ------------------------------------------------------------------------------- locals
 local CYCLE_DIAG_INFO = hash("cycle_diag_info") -- the key's action, and the message from log_view

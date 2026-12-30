@@ -12,8 +12,8 @@ A starting point for Defold projects that work well with an AI coding assistant 
 - **Clean stick presses**: `util/stick_presses.lua` turns a gamepad stick into one press for each push, for menus and other one-step controls.
 - **Pausing**: P pauses and resumes the game. `util/game_pause.lua` keeps it paused until every reason for it (a menu, an ad) is gone. In debug builds, `.` steps through the paused game one frame at a time, and `/` a quarter of a second, and a message at the bottom of the screen says that it's paused.
 - **Input device tracking**: `util/input_device.lua` knows whether the player is using the keyboard, mouse, touch or a gamepad, and `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` is sent when they switch, so a game can show matching prompts.
-- **Diagnostic display** (debug builds): press the backquote key, or tap with two fingers at the top left of a touch screen, to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/diag_info.gui_script`.
-- **On-screen log** (debug builds): press backslash, or tap with two fingers at the top right of a touch screen, to show the latest `lout` messages in the top right corner. Press again within 1.5 seconds to show only the latest frame's messages, and after a longer pause to turn it off. Scroll with the up and down arrows, or drag with two fingers in the box; a bar along the top or bottom edge means you've reached the oldest or newest message. Checked on macOS, in a desktop browser and on an Android phone; iOS and mobile browsers are untested. It lives in `main/log_view.gui_script`.
+- **Diagnostic display** (debug builds): press the backquote key, or tap with two fingers at the top left of a touch screen, to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/debug/diag_info.gui_script`.
+- **On-screen log** (debug builds): press backslash, or tap with two fingers at the top right of a touch screen, to show the latest `lout` messages in the top right corner. Press again within 1.5 seconds to show only the latest frame's messages, and after a longer pause to turn it off. Scroll with the up and down arrows, or drag with two fingers in the box; a bar along the top or bottom edge means you've reached the oldest or newest message. Checked on macOS, in a desktop browser and on an Android phone; iOS and mobile browsers are untested. It lives in `main/debug/log_view.gui_script`.
 - **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
 - **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
 - **Desktop bundle**: Project > Bundle in the editor builds a standalone app. The window opens centered and is brought to the front at startup. Checked on macOS with debug and release builds; Windows and Linux are untested. `CLAUDE.md` has the command an AI assistant can use to build one.
@@ -35,9 +35,10 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 
 | Folder | Contents |
 |---|---|
-| `main/` | Entry collection and script, the diagnostic display and the on-screen log. It loads `game/game.collection`. |
+| `main/` | Entry collection and script. It loads `game/game.collection`. |
+| `main/debug/` | Tools for making the game, active only in debug builds: the diagnostic display, the on-screen log and the pause message. |
 | `game/` | The game itself, the render script, input bindings and message IDs. |
-| `util/` | `lout`, `inspect`, `post_manager`, and the logic behind the diagnostic display and on-screen log. |
+| `util/` | Modules for the game to use: `lout`, `inspect`, `post_manager`, input devices, stick presses and pausing. |
 | `test/` | Unit tests and the collection that runs them. |
 | `tools/` | `defold.py`, the helper script. |
 | `web/` | HTML5 stylesheet. |

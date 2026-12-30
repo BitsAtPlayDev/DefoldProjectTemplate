@@ -4,7 +4,7 @@
 --
 -- Time stamps are milliseconds since this module was first loaded.
 --
-local log_buffer = require("util.log_buffer")
+local log_buffer = require("main.debug.log_buffer")
 local gettime = socket.gettime
 local stdout = io.stdout
 local format = string.format

@@ -1,7 +1,7 @@
 --
 -- test_two_finger_input.lua
 --
-local two_finger = require "util.two_finger_input"
+local two_finger = require "main.debug.two_finger_input"
 
 return function()
 	describe("two_finger_input", function()

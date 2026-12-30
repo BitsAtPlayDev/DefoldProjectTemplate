@@ -4,13 +4,13 @@
 --  and switches display, and the up and down arrows scroll. On a touch screen a
 --  two-finger tap at the top right switches display, and a two-finger drag in the box
 --  scrolls. A two-finger tap at the top left is passed on to diag_info. The messages
---  are kept by util/log_buffer. Debug builds only.
+--  are kept by log_buffer. Debug builds only.
 --
 lout("log_view script loaded")
 
-local log_buffer = require("util.log_buffer")
-local two_finger = require("util.two_finger_input")
-local gui_text = require("util.gui_text")
+local log_buffer = require("main.debug.log_buffer")
+local two_finger = require("main.debug.two_finger_input")
+local gui_text = require("main.debug.gui_text")
 local stick = require("util.stick_presses")
 
 local KEY_CYCLE_LOG_MODE = hash("cycle_log_mode")

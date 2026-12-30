@@ -10,9 +10,10 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `post_mgr` works across both. `go.*` functions can't reach objects in the other world.
 - `game/game.render_script` defines the globals `lout`, `inspect`, `fmt`, `ffmt`, `IS_EDITOR`
   and `IS_DEBUG` (needs `script.shared_state = 1`). The user's additions are marked `--[[ DAG ]]`.
+- `util/` holds modules a game can use. Displays and modules only for developing go in `main/debug/`.
 - Log with `lout(...)` rather than `print`.
-- In debug builds `lout` also keeps the last 200 lines in `util/log_buffer.lua`, which
-  `main/log_view.gui_script` shows on screen (top right). Only `lout` messages appear there.
+- In debug builds `lout` also keeps the last 200 lines in `main/debug/log_buffer.lua`, which
+  `main/debug/log_view.gui_script` shows on screen (top right). Only `lout` messages appear there.
 - For events between unrelated objects, use the globals `post_mgr` (`util/post_manager.lua`) and
   `GAME_MSG_ID` (`game/game_message_ids.lua`), also set up in the render script. Add new IDs to that
   file. System messages that suit any game are in `MAIN_MSG_ID` (`main/main_message_ids.lua`)
@@ -30,7 +31,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   The game gets no input while paused, so it can miss the release of a key held at that moment.
   In debug builds, `.` runs a paused game for one frame and `/` for 15 (`STEP_FRAMES` in
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
-  reach the game. `main/pause_info.gui_script` shows the reason and the frames stepped at the
+  reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
   bottom of the screen, also in debug builds only.
 - `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
   gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
@@ -146,9 +147,9 @@ The game only reacts to inputs bound in `game/game.input_binding`. For games: `u
 the bottom gamepad button, X on PlayStation). The left mouse button sends both `touch` and
 `primary`, so handle only one of them for a click. Also: left mouse
 (`touch`), P (`pause`), period and slash (`step_frame`, `step_far`) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
-(`cycle_diag_info`), handled by `main/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
+(`cycle_diag_info`), handled by `main/debug/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
 down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
-`main/log_view.gui_script`. The backquote key starts the diagnostic
+`main/debug/log_view.gui_script`. The backquote key starts the diagnostic
 display (frame rate). A press within `CYCLE_WINDOW` (1.5 s) of the last one moves to the next
 display (frame rate and memory, the engine profiler, then back to frame rate); a press after
 a longer gap turns it off. Debug builds only. On a touch screen, a two-finger tap in the top

@@ -1,7 +1,7 @@
 --
 -- test_log_buffer.lua
 --
-local log_buffer = require "util.log_buffer"
+local log_buffer = require "main.debug.log_buffer"
 
 local OFF = log_buffer.MODE_OFF
 local SCROLL = log_buffer.MODE_SCROLL

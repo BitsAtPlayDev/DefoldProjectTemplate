@@ -7,12 +7,12 @@
 lout("pause_info script loaded")
 
 local game_pause = require("util.game_pause")
-local gui_text = require("util.gui_text")
+local gui_text = require("main.debug.gui_text")
 
 ------------------------------------------------------------------------------- locals
 local STEP_TIME = 0.5 -- seconds that the step message stays after a step
 
--- sizes in screen points, see util/gui_text.lua
+-- sizes in screen points, see main/debug/gui_text.lua
 local BOX_WIDTH = 240
 local BOX_HEIGHT = 24
 local MARGIN = 24                              -- between the box and the bottom of the window
