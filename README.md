@@ -11,7 +11,7 @@ A starting point for Defold projects that work well with an AI coding assistant 
 - **Basic controls**: `up`, `down`, `left`, `right` and `primary` work with the keyboard (arrows or WASD, and Space), the mouse (left button for `primary`) and a gamepad (left stick or D-pad, and the bottom button).
 - **Clean stick presses**: `util/stick_presses.lua` turns a gamepad stick into one press for each push, for menus and other one-step controls.
 - **Pausing**: P pauses and resumes the game. `util/game_pause.lua` keeps it paused until every reason for it (a menu, an ad) is gone. In debug builds, `.` steps through the paused game one frame at a time, and `/` a quarter of a second, and a message at the bottom of the screen says that it's paused.
-- **Restarting**: `post_mgr.msg(MAIN_MSG_ID.RESTART_GAME)` starts the game over, for a "Play again" button. The whole game is unloaded and loaded again, so nothing is left over from the last round, except values kept in Lua modules. In debug builds, R does it too.
+- **Restarting**: `post_mgr.msg(MAIN_MSG_ID.RESTART_GAME)` starts the game over, for a "Play again" button. The whole game is unloaded and loaded again, so nothing is left over from the last round, except values kept in Lua modules. A short fade hides the switch; set its length in `game.project`, under Game. In debug builds, R does it too.
 - **Sound**: `util/game_sound.lua` plays the sounds in `game/game_sounds.go` by name, stops them while the game is paused, and can silence them all, for ads or a sound setting. A click or touch plays a short click, so you can hear that sound works; the code is in `game.script`, for you to remove when you start on your game.
 - **Input device tracking**: `util/input_device.lua` knows whether the player is using the keyboard, mouse, touch or a gamepad, and `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` is sent when they switch, so a game can show matching prompts.
 - **Diagnostic display** (debug builds): press the backquote key, or tap with two fingers at the top left of a touch screen, to show the frame rate in the top left corner. Press again within 1.5 seconds to add Lua and process memory with their change per second, then again for the engine's profiler, then again for the frame rate only. A press after a longer pause turns it off. Frames slower than 50 ms are logged to the console. It lives in `main/debug/diag_info.gui_script`.
@@ -37,7 +37,7 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 
 | Folder | Contents |
 |---|---|
-| `main/` | Entry collection and script. It loads `game/game.collection`. |
+| `main/` | Entry collection and script. It loads `game/game.collection`, and has the fade that hides a restart. |
 | `main/debug/` | Tools for making the game, active only in debug builds: the diagnostic display, the on-screen log and the pause message. |
 | `game/` | The game itself, the render script, input bindings and message IDs. |
 | `util/` | Modules for the game to use: `lout`, `inspect`, `post_manager`, input devices, stick presses, pausing and sound. |

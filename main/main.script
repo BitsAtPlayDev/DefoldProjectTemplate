@@ -36,9 +36,10 @@ end
 ------------------------------------------------------------------------------- globals
 ------------------------------------------------------------------------------- locals
 -- objects in main.collection; if one is renamed there, change it here too
-local GAME = "game"               -- passes input to the game
-local GAME_PROXY = "game#proxy"   -- runs the game
-local GAME_SOUNDS = "game_sounds" -- holds the sounds, see game/game_sounds.go
+local GAME = "game"                -- passes input to the game
+local GAME_PROXY = "game#proxy"    -- runs the game
+local GAME_SOUNDS = "game_sounds"  -- holds the sounds, see game/game_sounds.go
+local SCREEN_FADE = "#screen_fade" -- hides the screen during a restart
 
 -- debug keys that step through a paused game, and how many frames each one runs
 local STEP_FRAMES = {
@@ -52,22 +53,38 @@ local KEY_RESTART = hash("restart")
 local KEY_QUICK_EXIT = hash("quick_exit")
 local PROXY_LOADED = hash("proxy_loaded")
 local PROXY_UNLOADED = hash("proxy_unloaded")
+local SCREEN_COVERED = hash("screen_covered")
 
 local DESKTOP_SYSTEMS = { Darwin = true, Windows = true, Linux = true } -- sys.get_sys_info().system_name
 
-------------------------------------------------------------------------------- restart_game
+------------------------------------------------------------------------------- restarting
 -- Starts the game over: ends it, then loads a new one, so its objects and scripts all begin again.
 -- Values in Lua modules are not reset, and sounds keep playing.
 --
--- Only call this from late_update. Then the new game is loaded in the next frame, when the old one's
--- scripts are gone from memory. Any earlier, and variables at the top of a script keep their values.
-local function restart_game(self)
-	self.is_restart_wanted = false
-	self.is_game_running = false
-
+-- It takes several frames, because of how Defold unloads:
+--   1. on_message gets RESTART_GAME and asks screen_fade to cover the screen.
+--   2. When it is covered, late_update calls unload_game, which ends the old game.
+--   3. In the next frame, on_message gets proxy_unloaded and loads the new game.
+--
+-- Why step 2 waits for late_update: the old game's scripts leave memory only at the end of a frame.
+-- An unload sent earlier in the frame is answered in that same frame, so the new game would load
+-- while they are still there. Defold would then use them again, and variables at the top of a
+-- script, such as "local score = 0", would keep their old values.
+--
+-- The side effect: for one frame there is no game to draw, only the background, which shows as a
+-- flicker. That is why the fade is there, to hide it. It also hides a game that loads slowly.
+local function start_restart(self)
+	if not self.is_game_running then return end -- it is already starting
+	self.is_game_running = false                -- on_input now keeps input from the old game
 	lout("game restarting")
+	msg.post(SCREEN_FADE, "cover_screen")       -- answers with screen_covered
+end
+
+-- Only call this from late_update, see above.
+local function unload_game(self)
+	self.is_screen_covered = false
 	game_pause.set(PAUSE_REASON, false) -- other reasons stay until whatever set them is done
-	msg.post(GAME_PROXY, "unload")      -- answers with proxy_unloaded, and then on_message loads it
+	msg.post(GAME_PROXY, "unload")      -- answers with proxy_unloaded
 end
 
 ------------------------------------------------------------------------------- init
@@ -88,8 +105,8 @@ function init(self)
 	game_sound.init(msg.url(GAME_SOUNDS))
 
 	post_mgr.add_receiver(MAIN_MSG_ID.RESTART_GAME)
-	self.is_game_running = false
-	self.is_restart_wanted = false
+	self.is_game_running = false   -- also false while it restarts
+	self.is_screen_covered = false -- true when a restart can go on
 	msg.post(GAME_PROXY, "load") -- answers with proxy_loaded
 end
 
@@ -109,6 +126,7 @@ function on_input(self, action_id, action)
 	end
 
 	if action_id == nil then return end -- ignore mouse movements
+	if not self.is_game_running then return true end -- no input during a restart
 
 	-- check for debug hot-keys
 	if IS_DEBUG then
@@ -147,7 +165,8 @@ function late_update(self, dt)
 	game_pause.new_frame()
 	game_sound.set_paused(game_pause.is_paused())
 
-	if self.is_restart_wanted then restart_game(self) end
+	-- This must be here, at the end of the frame. See "restarting" at the top for why.
+	if self.is_screen_covered then unload_game(self) end
 
 	-- Take focus again, which moves this game object back to the top of the input stack,
 	-- so its scripts get input before anything that acquired focus since.
@@ -173,10 +192,13 @@ function on_message(self, message_id, message, sender)
 	--   unload    ends it (calls final), then answers with proxy_unloaded
 	if message_id == PROXY_LOADED then
 		msg.post(sender, "enable") -- start the game
+		msg.post(SCREEN_FADE, "uncover_screen")
 		self.is_game_running = true
 	elseif message_id == PROXY_UNLOADED then
 		msg.post(sender, "load") -- the old game is gone, so load the new one
 	elseif message_id == MAIN_MSG_ID.RESTART_GAME then
-		self.is_restart_wanted = self.is_game_running -- if not running, it is already starting
+		start_restart(self)
+	elseif message_id == SCREEN_COVERED then
+		self.is_screen_covered = true -- late_update goes on from here
 	end
 end

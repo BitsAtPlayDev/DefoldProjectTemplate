@@ -37,8 +37,14 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   in a debug build. `main.script` unloads the game and loads it again: every game script gets
   `final` and `init`, and the variables at the top of its file start over. Values in Lua modules are
   not reset, sounds keep playing, and the player's own pause ends; any other pause reason stays
-  until it is taken away. The screen shows only the background for one frame. Game scripts must call
+  until it is taken away. Game scripts must call
   `post_mgr.remove_receiver` in `final`, or the next `init` stops with "duplicate receiver url".
+- Restarting leaves one frame without a game to draw, which showed as a flicker. The wait is needed:
+  without it Defold reuses the old scripts, with the old values in their variables. The comment at
+  "restarting" in `main.script` explains it. `main/screen_fade.gui_script` hides the flicker with a
+  short fade to the background color. Its length is `restart_fade_time` under `[game]` in
+  `game.project`; `game.properties` defines that setting for the editor. Put other settings a game
+  may want to change there too, rather than in the code in `main/`. The game gets no input until it has restarted.
 - Play sounds with `game_sound.play("name")` (`util/game_sound.lua`), from any script. The names are
   the component ids in `game/game_sounds.go`; that object is in `main`, so sounds carry on when the game
   is unloaded. Silence everything with `game_sound.set_silent(reason, true)`, for ads or a sound

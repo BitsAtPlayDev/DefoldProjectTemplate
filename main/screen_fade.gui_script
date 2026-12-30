@@ -1,0 +1,84 @@
+--
+-- screen_fade.gui_script
+--  Fades the whole screen to the background color and back, to hide what happens in between.
+--  main.script uses it when the game restarts, because the game is gone for a frame then.
+--
+--    msg.post("#screen_fade", "cover_screen")    -- answers with screen_covered once nothing shows
+--    msg.post("#screen_fade", "uncover_screen")
+--
+--  It is in main, which is never unloaded, so it stays while the game is replaced.
+--
+lout("screen_fade script loaded")
+
+------------------------------------------------------------------------------- locals
+-- seconds to cover the screen, and again to uncover it. To change it, open game.project and look
+-- under Game. The max is there because 0, for no fade, can't be divided by.
+local FADE_TIME = math.max(sys.get_config_number("game.restart_fade_time", 0.15), 0.001)
+
+-- the background color, from [render] in game.project
+local COLOR = vmath.vector4(
+	sys.get_config_number("render.clear_color_red", 0),
+	sys.get_config_number("render.clear_color_green", 0),
+	sys.get_config_number("render.clear_color_blue", 0),
+	1)
+
+local COVER_SCREEN = hash("cover_screen")
+local UNCOVER_SCREEN = hash("uncover_screen")
+
+local function show_opacity(self)
+	gui.set_alpha(self.box, self.opacity)
+	gui.set_enabled(self.box, self.opacity > 0)
+end
+
+------------------------------------------------------------------------------- init
+function init(self)
+	lout("screen_fade init " .. msg.url())
+
+	self.opacity = 0    -- 0 is clear, 1 covers everything
+	self.target = 0     -- the opacity it is moving to
+	self.receiver = nil -- who to tell when the screen is covered
+
+	gui.set_render_order(13) -- over the game's own GUIs, under the log and the other debug displays
+
+	local width, height = gui.get_width(), gui.get_height()
+	self.box = gui.new_box_node(vmath.vector3(width / 2, height / 2, 0), vmath.vector3(width, height, 0))
+	gui.set_adjust_mode(self.box, gui.ADJUST_STRETCH) -- fill the window, whatever its shape
+	gui.set_color(self.box, COLOR)
+	show_opacity(self)
+end
+
+------------------------------------------------------------------------------- final
+function final(self)
+	lout("screen_fade final")
+end
+
+------------------------------------------------------------------------------- update
+function update(self, dt)
+	if self.opacity ~= self.target then
+		-- A game that loads slowly can't skip the fade: Defold keeps dt at 1/30 or less, even after a
+		-- long frame (engine.max_time_step).
+		local change = dt / FADE_TIME
+		if self.opacity < self.target then
+			self.opacity = math.min(self.opacity + change, self.target)
+		else
+			self.opacity = math.max(self.opacity - change, self.target)
+		end
+		show_opacity(self)
+	end
+
+	if self.receiver and self.opacity == 1 then
+		msg.post(self.receiver, "screen_covered")
+		self.receiver = nil
+	end
+end
+
+------------------------------------------------------------------------------- on_message
+function on_message(self, message_id, message, sender)
+	if message_id == COVER_SCREEN then
+		self.target = 1
+		self.receiver = sender
+	elseif message_id == UNCOVER_SCREEN then
+		self.target = 0
+		self.receiver = nil
+	end
+end
