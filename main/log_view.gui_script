@@ -85,10 +85,7 @@ local function size_log_box(self)
 
 	if self.box then gui.delete_node(self.box) end          -- the rows go with it
 
-	-- the engine enlarges the GUI by this much to fit the window; unit undoes it
-	local fit = math.min(window_width / gui.get_width(), window_height / gui.get_height())
-	local points = gui_text.pixels_per_point()
-	local unit = points / fit
+	local unit, points, fit = gui_text.get_sizes(window_width, window_height)
 
 	-- upright phones are narrow, so there the log takes the full width, below the diagnostic text
 	local is_upright = IS_MOBILE and window_height > window_width

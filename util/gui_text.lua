@@ -20,6 +20,16 @@ function M.pixels_per_point()
 	return window.get_display_scale()
 end
 
+-- the sizes for laying out a GUI in this window, for the script that draws it:
+--   unit    GUI units in a point; multiply sizes in points by this
+--   points  screen pixels in a point
+--   fit     screen pixels in a GUI unit: how much the engine enlarges the GUI to fit the window
+function M.get_sizes(window_width, window_height)
+	local fit = math.min(window_width / gui.get_width(), window_height / gui.get_height())
+	local points = M.pixels_per_point()
+	return points / fit, points, fit
+end
+
 -- a text node whose position is its top left corner. unit is GUI units per point.
 function M.new_node(position, unit, points)
 	local node = gui.new_text_node(position, "")
