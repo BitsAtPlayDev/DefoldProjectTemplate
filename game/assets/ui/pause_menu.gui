@@ -90,7 +90,7 @@ nodes {
   }
   size {
     x: 340.0
-    y: 300.0
+    y: 480.0
   }
   color {
     x: 0.1
@@ -104,7 +104,7 @@ nodes {
 nodes {
   position {
     x: 0.0
-    y: 100.0
+    y: 190.0
   }
   size {
     x: 300.0
@@ -137,7 +137,7 @@ nodes {
 nodes {
   position {
     x: 0.0
-    y: 15.0
+    y: 105.0
   }
   size {
     x: 260.0
@@ -185,7 +185,7 @@ nodes {
 nodes {
   position {
     x: 0.0
-    y: -75.0
+    y: 15.0
   }
   size {
     x: 260.0
@@ -226,6 +226,102 @@ nodes {
     z: 0.0
   }
   parent: "restart_button"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+}
+nodes {
+  position {
+    x: 0.0
+    y: -75.0
+  }
+  size {
+    x: 260.0
+    y: 70.0
+  }
+  color {
+    x: 0.2
+    y: 0.45
+    z: 0.7
+  }
+  type: TYPE_BOX
+  id: "music_button"
+  parent: "menu"
+  inherit_alpha: true
+}
+nodes {
+  size {
+    x: 240.0
+    y: 50.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Music: on"
+  font: "pause_menu"
+  id: "music_text"
+  outline {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  shadow {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  parent: "music_button"
+  inherit_alpha: true
+  outline_alpha: 0.0
+  shadow_alpha: 0.0
+}
+nodes {
+  position {
+    x: 0.0
+    y: -165.0
+  }
+  size {
+    x: 260.0
+    y: 70.0
+  }
+  color {
+    x: 0.2
+    y: 0.45
+    z: 0.7
+  }
+  type: TYPE_BOX
+  id: "sounds_button"
+  parent: "menu"
+  inherit_alpha: true
+}
+nodes {
+  size {
+    x: 240.0
+    y: 50.0
+  }
+  color {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+  type: TYPE_TEXT
+  text: "Sounds: on"
+  font: "pause_menu"
+  id: "sounds_text"
+  outline {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  shadow {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  parent: "sounds_button"
   inherit_alpha: true
   outline_alpha: 0.0
   shadow_alpha: 0.0

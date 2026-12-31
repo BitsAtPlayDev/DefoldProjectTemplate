@@ -36,9 +36,10 @@ end
 ------------------------------------------------------------------------------- globals
 ------------------------------------------------------------------------------- locals
 -- objects in main.collection; if one is renamed there, change it here too
-local GAME_SOUNDS = "game_sounds"  -- holds the sounds, see game/game_sounds.go
-local GAME_SCENES = "game_scenes"  -- holds a proxy for each scene, see game/game_scenes.go
-local SCREEN_FADE = "#screen_fade" -- hides the screen while the scene changes
+local GAME_MUSIC = "game_sounds/music"     -- holds the music, see game/game_sounds.collection
+local GAME_EFFECTS = "game_sounds/effects" -- holds the sound effects, in the same file
+local GAME_SCENES = "game_scenes"          -- holds a proxy for each scene, see game/game_scenes.go
+local SCREEN_FADE = "#screen_fade"         -- hides the screen while the scene changes
 
 -- debug keys that step through a paused game, and how many frames each one runs
 local STEP_FRAMES = {
@@ -141,7 +142,7 @@ function init(self)
 	-- msg.post( "@render:", "set_vsync", { vsync = 0 } )
 
 	game_pause.init(msg.url(GAME_SCENES))
-	game_sound.init(msg.url(GAME_SOUNDS))
+	game_sound.init(msg.url(GAME_EFFECTS), msg.url(GAME_MUSIC))
 
 	post_mgr.add_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.add_receiver(MAIN_MSG_ID.RESTART_GAME)
@@ -228,6 +229,8 @@ function late_update(self, dt)
 	--   - acquire focus once, in init, not every frame
 	--   - return true from on_input only for the actions the script uses
 	msg.post(".", "acquire_input_focus")
+
+	if IS_DEBUG then game_sound.debug_check_names() end -- the last line, because a wrong name is an error
 end
 
 ------------------------------------------------------------------------------- on_message

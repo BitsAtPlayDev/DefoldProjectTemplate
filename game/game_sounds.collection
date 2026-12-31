@@ -1,0 +1,27 @@
+name: "game_sounds"
+scale_along_z: 0
+embedded_instances {
+  id: "effects"
+  data: "embedded_components {\n"
+  "  id: \"click\"\n"
+  "  type: \"sound\"\n"
+  "  data: \"sound: \\\"/game/assets/sounds/click.wav\\\"\\n\"\n"
+  "\"group: \\\"effects\\\"\\n\"\n"
+  "\"gain: 0.5\\n\"\n"
+  "\"\"\n"
+  "}\n"
+  ""
+}
+embedded_instances {
+  id: "music"
+  data: "embedded_components {\n"
+  "  id: \"placeholder_music\"\n"
+  "  type: \"sound\"\n"
+  "  data: \"sound: \\\"/game/assets/sounds/placeholder_music.wav\\\"\\n\"\n"
+  "\"looping: 1\\n\"\n"
+  "\"group: \\\"music\\\"\\n\"\n"
+  "\"gain: 0.5\\n\"\n"
+  "\"\"\n"
+  "}\n"
+  ""
+}

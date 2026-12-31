@@ -47,6 +47,7 @@ game_binding = /game/game.input_bindingc
 [game]
 first_scene = game
 scene_fade_time = 0.15
+paused_music_volume = 0.3
 
 [render]
 clear_color_red = 0.05

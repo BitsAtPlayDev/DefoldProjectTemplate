@@ -42,8 +42,8 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   global `GUI_RENDER_ORDER`), from the debug displays at 15 to the pause menu at 12. Add a game's own GUIs
   there, from 1 to 11, and call `gui.set_render_order(GUI_RENDER_ORDER.X)` in `init`. It works across
   the two worlds: a GUI in the scene with a lower number is drawn under the pause menu and the fade.
-- `game/assets/ui/pause_menu.gui` has the pause button (top right) and the menu, with Resume and
-  Restart. Each game can change how they look there. It sits on the `main` object, because a paused
+- `game/assets/ui/pause_menu.gui` has the pause button (top right) and the menu, with Resume,
+  Restart, Music and Sounds. Each game can change how they look there. It sits on the `main` object, because a paused
   scene gets no input, and that also keeps taps on its buttons from the game. It only sends
   `MAIN_MSG_ID.TOGGLE_PAUSE` or `RESTART_GAME` and opens or closes on `MAIN_MSG_ID.PAUSE_CHANGED`
   (`{is_paused, is_stepping}`), which `main.script` sends for the player's own pause only (reason
@@ -72,10 +72,20 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   a short fade to the background color, `scene_fade_time` long.
 - Settings a game may want to change go under `[game]` in `game.project`, rather than in the code in
   `main/`. `game.properties` defines them for the editor.
-- Play sounds with `game_sound.play("name")` (`util/game_sound.lua`), from any script. The names are
-  the component ids in `game/game_sounds.go`; that object is in `main`, so sounds carry on when the game
-  is unloaded. Silence everything with `game_sound.set_silent(reason, true)`, for ads or a sound
-  setting. `main.script` pauses the sounds with the game; Defold alone keeps playing them. When
+- Each sound component also needs its Group set, to `music` or `effects`, for the buttons in the
+  pause menu that turn them off (`game_sound.set_group_on(game_sound.MUSIC, false)`). The choice
+  isn't saved yet.
+  Start music with `game_sound.play_music("name")`, not `play_effect`: it replaces the music that is
+  playing, carries on through a restart, and goes on during a pause at `paused_music_volume`
+  (`game.project`, under Game), while effects stop. `placeholder_music` was generated for this template, so there is
+  no license to mind; `game.script` starts it.
+- Play sound effects with `game_sound.play_effect("name")` (`util/game_sound.lua`), from any script.
+  The names are the component ids in `game/game_sounds.collection`, which has an `effects` and a
+  `music` object. Each function looks only in its own object, so a new sound must go in the right one.
+  In debug builds, a name that isn't there gives an error with the line that asked for it;
+  `main.script` does that check at the end of the frame. The collection is in `main`, so sounds carry
+  on when the game is unloaded. Silence everything with `game_sound.set_silent(reason, true)`, for
+  ads. `main.script` pauses the sounds with the game; Defold alone keeps playing them. When
   checking with `sound.get_peak`, note that it freezes at its last value once nothing is playing.
   Heard by the user: on Android, sound stops by itself when the app is in the background or the
   screen is off, and then carries on; in Chrome it starts at the first click (Defold does this by

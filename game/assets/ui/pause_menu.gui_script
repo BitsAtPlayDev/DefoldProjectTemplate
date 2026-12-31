@@ -1,7 +1,7 @@
 --
 -- pause_menu.gui_script
---  A pause button in the top right corner, and a menu with Resume and Restart. Change how they look
---  in pause_menu.gui. If you rename a node there, change it here too.
+--  A pause button in the top right corner, and a menu with Resume, Restart, Music and Sounds. Change
+--  how they look in pause_menu.gui. If you rename a node there, change it here too.
 --
 --  It only asks main.script to pause or restart. The menu opens and closes when main answers with
 --  PAUSE_CHANGED, so the P key works the same way.
@@ -11,6 +11,8 @@
 --
 lout("pause_menu script loaded")
 
+local game_sound = require("util.game_sound")
+
 ------------------------------------------------------------------------------- locals
 -- Defold's names for the devices that point at something, see action.source
 local POINTERS = {
@@ -18,10 +20,32 @@ local POINTERS = {
 	[hash("touch")] = true,
 }
 
--- what each button in the menu asks main.script to do
+local function show_sound_buttons()
+	local music, effects = game_sound.is_group_on(game_sound.MUSIC), game_sound.is_group_on(game_sound.EFFECTS)
+	gui.set_text(gui.get_node("music_text"), music and "Music: on" or "Music: off")
+	gui.set_text(gui.get_node("sounds_text"), effects and "Sounds: on" or "Sounds: off")
+end
+
+local function toggle_group(group)
+	game_sound.set_group_on(group, not game_sound.is_group_on(group))
+	show_sound_buttons()
+end
+
+local function toggle_pause()
+	post_mgr.msg(MAIN_MSG_ID.TOGGLE_PAUSE) -- answers with PAUSE_CHANGED
+end
+
+-- what each button in the menu does
 local MENU_BUTTONS = {
-	resume_button = MAIN_MSG_ID.TOGGLE_PAUSE,  -- answers with PAUSE_CHANGED
-	restart_button = MAIN_MSG_ID.RESTART_GAME, -- PAUSE_CHANGED comes once the screen is covered
+	resume_button = toggle_pause,
+	restart_button = function()
+		post_mgr.msg(MAIN_MSG_ID.RESTART_GAME) -- PAUSE_CHANGED comes once the screen is covered
+	end,
+	music_button = function() toggle_group(game_sound.MUSIC) end,
+	sounds_button = function()
+		toggle_group(game_sound.EFFECTS)
+		game_sound.play_effect("click") -- only heard when they were turned on
+	end,
 }
 
 local function show_menu(self, is_open)
@@ -67,6 +91,7 @@ function init(self)
 	gui.set_render_order(GUI_RENDER_ORDER.PAUSE_MENU)
 	set_sizes(self)
 	show_menu(self, false)
+	show_sound_buttons()
 	post_mgr.add_receiver(MAIN_MSG_ID.PAUSE_CHANGED)
 end
 
@@ -89,7 +114,8 @@ function on_input(self, action_id, action)
 			self.pressed_button = button
 		elseif action.released then
 			if button and button == self.pressed_button then
-				post_mgr.msg(MENU_BUTTONS[button] or MAIN_MSG_ID.TOGGLE_PAUSE) -- answers with PAUSE_CHANGED
+				local click = MENU_BUTTONS[button] or toggle_pause -- the pause button isn't in the menu
+				click()
 			end
 			self.pressed_button = nil
 		end
