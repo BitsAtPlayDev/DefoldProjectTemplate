@@ -13,16 +13,15 @@
 local M = {}
 
 local game                -- the object that passes input to the game
-local proxy               -- the collection proxy that runs it
+local proxy               -- the collection proxy that runs the current scene
 local reasons = {}        -- why the game is paused; it runs when this is empty
 local frames_left = 0     -- how many more frames to run in this step
 local is_step_new = false -- true until the step starts
 local frames_stepped = 0  -- how many frames have run in steps since the pause
 
--- main.script calls this once, with the addresses of those two
-function M.init(game_url, proxy_url)
+-- main.script calls this once
+function M.init(game_url)
 	game = game_url
-	proxy = proxy_url
 end
 
 -- Defold handles these messages; the game's scripts don't see them. All input for the game
@@ -35,6 +34,16 @@ end
 local function run_game()
 	msg.post(proxy, "set_time_step", { factor = 1, mode = 0 }) -- normal speed
 	msg.post(game, "acquire_input_focus")                      -- let input through again
+end
+
+-- main.script calls this for each scene it loads. A pause goes along to the new scene. Each proxy
+-- keeps its own speed, so the old one is set back to normal for the next time it is used.
+function M.set_proxy(proxy_url)
+	if M.is_paused() then
+		if proxy then msg.post(proxy, "set_time_step", { factor = 1, mode = 0 }) end
+		msg.post(proxy_url, "set_time_step", { factor = 0, mode = 0 })
+	end
+	proxy = proxy_url
 end
 
 function M.is_paused()

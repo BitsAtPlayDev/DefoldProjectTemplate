@@ -45,7 +45,8 @@ dependencies#2 = https://github.com/britzl/deftest/archive/refs/tags/2.9.0.zip
 game_binding = /game/game.input_bindingc
 
 [game]
-restart_fade_time = 0.15
+first_scene = game
+scene_fade_time = 0.15
 
 [render]
 clear_color_red = 0.05

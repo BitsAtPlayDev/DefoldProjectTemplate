@@ -4,7 +4,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 
 ## Project layout and conventions
 
-- `main.script` loads `game/game.collection` through a collection proxy (`main:/game#proxy`), so the
+- `main.script` loads `game/game.collection` through a collection proxy (`main:/game_scenes#game`), so the
   game has its own world and its time can be stopped on its own. The log, the diagnostics and the
   camera stay in `main`. Messages between the two need the full address (`game:/...`, `main:/...`);
   `post_mgr` works across both. `go.*` functions can't reach objects in the other world.
@@ -33,18 +33,27 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
   reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
   bottom of the screen, also in debug builds only.
-- To start the game over, send `post_mgr.msg(MAIN_MSG_ID.RESTART_GAME)` from any script, or press R
-  in a debug build. `main.script` unloads the game and loads it again: every game script gets
-  `final` and `init`, and the variables at the top of its file start over. Values in Lua modules are
-  not reset, sounds keep playing, and the player's own pause ends; any other pause reason stays
-  until it is taken away. Game scripts must call
-  `post_mgr.remove_receiver` in `final`, or the next `init` stops with "duplicate receiver url".
-- Restarting leaves one frame without a game to draw, which showed as a flicker. The wait is needed:
-  without it Defold reuses the old scripts, with the old values in their variables. The comment at
-  "restarting" in `main.script` explains it. `main/screen_fade.gui_script` hides the flicker with a
-  short fade to the background color. Its length is `restart_fade_time` under `[game]` in
-  `game.project`; `game.properties` defines that setting for the editor. Put other settings a game
-  may want to change there too, rather than in the code in `main/`. The game gets no input until it has restarted.
+- A scene is a collection that `main.script` loads and unloads as a whole. The template has one, `game`.
+  To add one, make a collection with its own name, and add a collection proxy for it to
+  `game/game_scenes.go`, whose id is the scene's name. `main` needs no change. Which scene comes
+  first is `first_scene` under `[game]` in `game.project`.
+- To change scenes, send `post_mgr.msg(MAIN_MSG_ID.CHANGE_SCENE, { scene = "game", data = { level = 3 } })`
+  from any script. The new scene gets `MAIN_MSG_ID.SCENE_STARTED` (`{scene, data}`), after `init` and
+  before its first `update`; register for it in `init`. It is always sent, with an empty `data` when
+  nothing was passed. Objects created later miss it. To start the current scene over with the same data, send `MAIN_MSG_ID.RESTART_GAME`, or press
+  R in a debug build. There is no "back"; a game with many screens and stacked popups should use
+  Monarch (https://github.com/britzl/monarch) instead.
+- On a change every script of the old scene gets `final`, and variables at the top of a file start
+  over. Values in Lua modules are not reset, sounds keep playing, and the player's own pause ends; any
+  other pause reason goes along to the new scene. The scene gets no input until the change is done, and
+  a second change asked for in the meantime is ignored. Scripts must call `post_mgr.remove_receiver` in
+  `final`, or the next `init` stops with "duplicate receiver url".
+- Changing leaves one frame without a scene to draw, which showed as a flicker. The wait is needed:
+  without it a restart reuses the old scripts, with the old values in their variables. The comment at
+  "changing scenes" in `main.script` explains it. `main/screen_fade.gui_script` hides the flicker with
+  a short fade to the background color, `scene_fade_time` long.
+- Settings a game may want to change go under `[game]` in `game.project`, rather than in the code in
+  `main/`. `game.properties` defines them for the editor.
 - Play sounds with `game_sound.play("name")` (`util/game_sound.lua`), from any script. The names are
   the component ids in `game/game_sounds.go`; that object is in `main`, so sounds carry on when the game
   is unloaded. Silence everything with `game_sound.set_silent(reason, true)`, for ads or a sound

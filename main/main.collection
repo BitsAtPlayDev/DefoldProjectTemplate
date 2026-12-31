@@ -4,6 +4,10 @@ instances {
   id: "game_sounds"
   prototype: "/game/game_sounds.go"
 }
+instances {
+  id: "game_scenes"
+  prototype: "/game/game_scenes.go"
+}
 embedded_instances {
   id: "main"
   data: "components {\n"
@@ -25,16 +29,6 @@ embedded_instances {
   "components {\n"
   "  id: \"main\"\n"
   "  component: \"/main/main.script\"\n"
-  "}\n"
-  ""
-}
-embedded_instances {
-  id: "game"
-  data: "embedded_components {\n"
-  "  id: \"proxy\"\n"
-  "  type: \"collectionproxy\"\n"
-  "  data: \"collection: \\\"/game/game.collection\\\"\\n"
-  "\"\n"
   "}\n"
   ""
 }

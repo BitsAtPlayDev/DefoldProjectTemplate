@@ -36,10 +36,9 @@ end
 ------------------------------------------------------------------------------- globals
 ------------------------------------------------------------------------------- locals
 -- objects in main.collection; if one is renamed there, change it here too
-local GAME = "game"                -- passes input to the game
-local GAME_PROXY = "game#proxy"    -- runs the game
 local GAME_SOUNDS = "game_sounds"  -- holds the sounds, see game/game_sounds.go
-local SCREEN_FADE = "#screen_fade" -- hides the screen during a restart
+local GAME_SCENES = "game_scenes"  -- holds a proxy for each scene, see game/game_scenes.go
+local SCREEN_FADE = "#screen_fade" -- hides the screen while the scene changes
 
 -- debug keys that step through a paused game, and how many frames each one runs
 local STEP_FRAMES = {
@@ -47,44 +46,77 @@ local STEP_FRAMES = {
 	[hash("step_frame")] = 1,
 }
 
+local FIRST_SCENE = sys.get_config_string("game.first_scene", "game") -- see game.project, under Game
+
 local PAUSE_REASON = "pause key"
 local KEY_PAUSE = hash("pause")
 local KEY_RESTART = hash("restart")
 local KEY_QUICK_EXIT = hash("quick_exit")
 local PROXY_LOADED = hash("proxy_loaded")
 local PROXY_UNLOADED = hash("proxy_unloaded")
+local SCENE_IS_READY = hash("scene_is_ready")
 local SCREEN_COVERED = hash("screen_covered")
 
 local DESKTOP_SYSTEMS = { Darwin = true, Windows = true, Linux = true } -- sys.get_sys_info().system_name
 
-------------------------------------------------------------------------------- restarting
--- Starts the game over: ends it, then loads a new one, so its objects and scripts all begin again.
--- Values in Lua modules are not reset, and sounds keep playing.
+------------------------------------------------------------------------------- changing scenes
+-- Ends the current scene and loads another, so all its objects and scripts begin from nothing.
+-- Restarting is the same, with the same scene again. Values in Lua modules are not reset, and
+-- sounds keep playing.
 --
 -- It takes several frames, because of how Defold unloads:
---   1. on_message gets RESTART_GAME and asks screen_fade to cover the screen.
---   2. When it is covered, late_update calls unload_game, which ends the old game.
---   3. In the next frame, on_message gets proxy_unloaded and loads the new game.
+--   1. on_message gets CHANGE_SCENE or RESTART_GAME, and asks screen_fade to cover the screen.
+--   2. When it is covered, late_update calls unload_scene, which ends the old scene.
+--   3. In the next frame, on_message gets proxy_unloaded and loads the new scene.
+--   4. When the new scene's scripts have had init, on_message calls start_scene, which sends
+--      SCENE_STARTED with the data from CHANGE_SCENE, and uncovers the screen.
 --
--- Why step 2 waits for late_update: the old game's scripts leave memory only at the end of a frame.
--- An unload sent earlier in the frame is answered in that same frame, so the new game would load
+-- Why step 2 waits for late_update: the old scripts leave memory only at the end of a frame. An
+-- unload sent earlier in the frame is answered in that same frame, so a restarted scene would load
 -- while they are still there. Defold would then use them again, and variables at the top of a
 -- script, such as "local score = 0", would keep their old values.
 --
--- The side effect: for one frame there is no game to draw, only the background, which shows as a
--- flicker. That is why the fade is there, to hide it. It also hides a game that loads slowly.
-local function start_restart(self)
-	if not self.is_game_running then return end -- it is already starting
-	self.is_game_running = false                -- on_input now keeps input from the old game
-	lout("game restarting")
-	msg.post(SCREEN_FADE, "cover_screen")       -- answers with screen_covered
+-- The side effect: for one frame there is no scene to draw, only the background, which shows as a
+-- flicker. That is why the fade is there, to hide it. It also hides a scene that loads slowly.
+
+-- a scene's proxy, named after the scene
+local function get_proxy(scene)
+	return msg.url(GAME_SCENES .. "#" .. scene)
+end
+
+local function start_change(self, scene, data)
+	if not self.is_scene_running then return end -- another change is still going on
+	if not pcall(collectionproxy.get_resources, get_proxy(scene)) then
+		lout("there is no scene named " .. scene .. " in game/game_scenes.go")
+		return
+	end
+	self.is_scene_running = false         -- on_input now keeps input from the old scene
+	self.next_scene = scene
+	self.scene_data = data or {}
+	msg.post(SCREEN_FADE, "cover_screen") -- answers with screen_covered
 end
 
 -- Only call this from late_update, see above.
-local function unload_game(self)
+local function unload_scene(self)
 	self.is_screen_covered = false
-	game_pause.set(PAUSE_REASON, false) -- other reasons stay until whatever set them is done
-	msg.post(GAME_PROXY, "unload")      -- answers with proxy_unloaded
+	game_pause.set(PAUSE_REASON, false)        -- other reasons stay until whatever set them is done
+	msg.post(get_proxy(self.scene), "unload")  -- answers with proxy_unloaded
+end
+
+local function load_scene(self)
+	lout("loading scene: " .. self.next_scene)
+	self.scene = self.next_scene
+
+	local proxy = get_proxy(self.scene)
+	game_pause.set_proxy(proxy)
+	msg.post(proxy, "load") -- answers with proxy_loaded
+end
+
+-- The scene's scripts register for SCENE_STARTED in init. It reaches them before their first update.
+local function start_scene(self)
+	self.is_scene_running = true
+	post_mgr.msg(MAIN_MSG_ID.SCENE_STARTED, { scene = self.scene, data = self.scene_data })
+	msg.post(SCREEN_FADE, "uncover_screen")
 end
 
 ------------------------------------------------------------------------------- init
@@ -95,24 +127,28 @@ function init(self)
 		defos.activate() -- bring the window to the front, once, at the start
 	end
 
-	-- The game runs in its own world, through a collection proxy on the "game" object. That object
-	-- needs input focus to pass input on. It asks before main, so main still gets input first.
-	msg.post(GAME, "acquire_input_focus")
+	-- Each scene runs in its own world, through a collection proxy on the "game_scenes" object. That
+	-- object needs input focus to pass input on. It asks before main, so main still gets input first.
+	msg.post(GAME_SCENES, "acquire_input_focus")
 	msg.post(".", "acquire_input_focus")
 	-- msg.post( "@render:", "set_vsync", { vsync = 0 } )
 
-	game_pause.init(msg.url(GAME), msg.url(GAME_PROXY))
+	game_pause.init(msg.url(GAME_SCENES))
 	game_sound.init(msg.url(GAME_SOUNDS))
 
+	post_mgr.add_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.add_receiver(MAIN_MSG_ID.RESTART_GAME)
-	self.is_game_running = false   -- also false while it restarts
-	self.is_screen_covered = false -- true when a restart can go on
-	msg.post(GAME_PROXY, "load") -- answers with proxy_loaded
+	self.is_scene_running = false  -- also false while the scene changes
+	self.is_screen_covered = false -- true when a scene change can go on
+	self.next_scene = FIRST_SCENE
+	self.scene_data = {}           -- what CHANGE_SCENE passed along, kept for a restart
+	load_scene(self)
 end
 
 ------------------------------------------------------------------------------- final
 function final(self)
 	lout("main final")
+	post_mgr.remove_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.remove_receiver(MAIN_MSG_ID.RESTART_GAME)
 	msg.post(".", "release_input_focus")
 end
@@ -126,7 +162,7 @@ function on_input(self, action_id, action)
 	end
 
 	if action_id == nil then return end -- ignore mouse movements
-	if not self.is_game_running then return true end -- no input during a restart
+	if not self.is_scene_running then return true end -- no input while the scene changes
 
 	-- check for debug hot-keys
 	if IS_DEBUG then
@@ -165,8 +201,8 @@ function late_update(self, dt)
 	game_pause.new_frame()
 	game_sound.set_paused(game_pause.is_paused())
 
-	-- This must be here, at the end of the frame. See "restarting" at the top for why.
-	if self.is_screen_covered then unload_game(self) end
+	-- This must be here, at the end of the frame. See "changing scenes" at the top for why.
+	if self.is_screen_covered then unload_scene(self) end
 
 	-- Take focus again, which moves this game object back to the top of the input stack,
 	-- so its scripts get input before anything that acquired focus since.
@@ -185,19 +221,22 @@ end
 function on_message(self, message_id, message, sender)
 	lout(fmt("on_message %s %s", tostring(message_id), inspect(message)))
 
-	-- The messages for the game's proxy, sent to GAME_PROXY as in init:
-	--   load      loads the game, then answers with proxy_loaded
+	-- The messages for a scene's proxy, sent to get_proxy(name):
+	--   load      loads the scene, then answers with proxy_loaded
 	--   enable    starts it (calls init the first time), or continues after disable
 	--   disable   stops it completely and hides it
 	--   unload    ends it (calls final), then answers with proxy_unloaded
 	if message_id == PROXY_LOADED then
-		msg.post(sender, "enable") -- start the game
-		msg.post(SCREEN_FADE, "uncover_screen")
-		self.is_game_running = true
+		msg.post(sender, "enable")    -- calls init in the scene's scripts
+		msg.post("#", SCENE_IS_READY) -- waits in line behind enable, so it arrives after init
+	elseif message_id == SCENE_IS_READY then
+		start_scene(self)
 	elseif message_id == PROXY_UNLOADED then
-		msg.post(sender, "load") -- the old game is gone, so load the new one
+		load_scene(self) -- the old scene is gone
+	elseif message_id == MAIN_MSG_ID.CHANGE_SCENE then
+		start_change(self, message.scene, message.data)
 	elseif message_id == MAIN_MSG_ID.RESTART_GAME then
-		start_restart(self)
+		start_change(self, self.scene, self.scene_data)
 	elseif message_id == SCREEN_COVERED then
 		self.is_screen_covered = true -- late_update goes on from here
 	end

@@ -11,7 +11,8 @@ return function()
 
 		before(function()
 			factors, posted = {}, {}
-			game_pause.init("game", "proxy")
+			game_pause.init("game")
+			game_pause.set_proxy("proxy")
 			msg.post = function(url, message_id, message)
 				posted[message_id] = url
 				if message_id == "set_time_step" then factors[#factors + 1] = message.factor end
@@ -38,6 +39,24 @@ return function()
 			game_pause.set("menu", false)
 
 			assert_same({ set_time_step = "proxy", release_input_focus = "game", acquire_input_focus = "game" }, posted)
+		end)
+
+		test("takes a pause along to the next scene", function()
+			game_pause.set("ad", true)
+			local speeds = {}
+			msg.post = function(url, message_id, message)
+				if message_id == "set_time_step" then speeds[url] = message.factor end
+			end
+			game_pause.set_proxy("other proxy")
+			assert_same({ ["proxy"] = 1, ["other proxy"] = 0 }, speeds)
+
+			game_pause.set("ad", false)
+			assert_same({ ["proxy"] = 1, ["other proxy"] = 1 }, speeds)
+		end)
+
+		test("changes no speed for a new scene when it isn't paused", function()
+			game_pause.set_proxy("other proxy")
+			assert_same({}, factors)
 		end)
 
 		test("stays paused until every reason is gone", function()
