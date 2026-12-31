@@ -38,7 +38,7 @@ function init(self)
 	self.target = 0     -- the opacity it is moving to
 	self.receiver = nil -- who to tell when the screen is covered
 
-	gui.set_render_order(13) -- over the game's own GUIs, under the log and the other debug displays
+	gui.set_render_order(GUI_RENDER_ORDER.SCREEN_FADE)
 
 	local width, height = gui.get_width(), gui.get_height()
 	self.box = gui.new_box_node(vmath.vector3(width / 2, height / 2, 0), vmath.vector3(width, height, 0))

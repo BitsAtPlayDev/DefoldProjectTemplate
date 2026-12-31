@@ -42,22 +42,29 @@ local SCREEN_FADE = "#screen_fade" -- hides the screen while the scene changes
 
 -- debug keys that step through a paused game, and how many frames each one runs
 local STEP_FRAMES = {
-	[hash("step_far")] = 15, -- a quarter of a second
-	[hash("step_frame")] = 1,
+	[DEBUG_ACTION.STEP_FAR] = 15, -- a quarter of a second
+	[DEBUG_ACTION.STEP_FRAME] = 1,
 }
 
 local FIRST_SCENE = sys.get_config_string("game.first_scene", "game") -- see game.project, under Game
 
-local PAUSE_REASON = "pause key"
-local KEY_PAUSE = hash("pause")
-local KEY_RESTART = hash("restart")
-local KEY_QUICK_EXIT = hash("quick_exit")
+local PLAYER_PAUSED = "player" -- the P key or the pause button
 local PROXY_LOADED = hash("proxy_loaded")
 local PROXY_UNLOADED = hash("proxy_unloaded")
 local SCENE_IS_READY = hash("scene_is_ready")
 local SCREEN_COVERED = hash("screen_covered")
 
 local DESKTOP_SYSTEMS = { Darwin = true, Windows = true, Linux = true } -- sys.get_sys_info().system_name
+
+------------------------------------------------------------------------------- pausing
+-- The player's own pause, from the P key or the pause button. The button sends TOGGLE_PAUSE, and the
+-- menu opens and closes on PAUSE_CHANGED, see game/assets/ui/pause_menu.gui_script.
+-- is_stepping is for the debug keys: the menu stays closed then, so it doesn't cover the game.
+local function set_player_pause(self, is_paused, is_stepping)
+	self.is_player_paused = is_paused
+	game_pause.set(PLAYER_PAUSED, is_paused) -- other reasons stay until whatever set them is done
+	post_mgr.msg(MAIN_MSG_ID.PAUSE_CHANGED, { is_paused = is_paused, is_stepping = is_stepping == true })
+end
 
 ------------------------------------------------------------------------------- changing scenes
 -- Ends the current scene and loads another, so all its objects and scripts begin from nothing.
@@ -99,8 +106,8 @@ end
 -- Only call this from late_update, see above.
 local function unload_scene(self)
 	self.is_screen_covered = false
-	game_pause.set(PAUSE_REASON, false)        -- other reasons stay until whatever set them is done
-	msg.post(get_proxy(self.scene), "unload")  -- answers with proxy_unloaded
+	set_player_pause(self, false)             -- also closes the pause menu, while nobody sees it
+	msg.post(get_proxy(self.scene), "unload") -- answers with proxy_unloaded
 end
 
 local function load_scene(self)
@@ -138,6 +145,8 @@ function init(self)
 
 	post_mgr.add_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.add_receiver(MAIN_MSG_ID.RESTART_GAME)
+	post_mgr.add_receiver(MAIN_MSG_ID.TOGGLE_PAUSE)
+	self.is_player_paused = false
 	self.is_scene_running = false  -- also false while the scene changes
 	self.is_screen_covered = false -- true when a scene change can go on
 	self.next_scene = FIRST_SCENE
@@ -150,6 +159,7 @@ function final(self)
 	lout("main final")
 	post_mgr.remove_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.remove_receiver(MAIN_MSG_ID.RESTART_GAME)
+	post_mgr.remove_receiver(MAIN_MSG_ID.TOGGLE_PAUSE)
 	msg.post(".", "release_input_focus")
 end
 
@@ -166,27 +176,30 @@ function on_input(self, action_id, action)
 
 	-- check for debug hot-keys
 	if IS_DEBUG then
-		if action_id == KEY_QUICK_EXIT and action.released then
+		if action_id == DEBUG_ACTION.QUICK_EXIT and action.released then
 			msg.post("@system:", "exit", { code = 0 })
 			return true
 		end
-		if action_id == KEY_RESTART and action.pressed then
+		if action_id == DEBUG_ACTION.RESTART and action.pressed then
 			post_mgr.msg(MAIN_MSG_ID.RESTART_GAME)
 			return true
 		end
 		if STEP_FRAMES[action_id] then
 			if action.pressed or action.repeated then -- repeated: the key is held down
 				if game_pause.is_paused() then
+					if self.is_player_paused and action.pressed then
+						set_player_pause(self, true, true) -- closes the menu
+					end
 					game_pause.step(STEP_FRAMES[action_id])
 				else
-					game_pause.set(PAUSE_REASON, true) -- the first press only pauses
+					set_player_pause(self, true, true) -- the first press only pauses
 				end
 			end
 			return true
 		end
 	end
-	if action_id == KEY_PAUSE and action.pressed then
-		game_pause.toggle(PAUSE_REASON)
+	if action_id == GAME_ACTION.PAUSE and action.pressed then
+		set_player_pause(self, not self.is_player_paused)
 		return true
 	end
 end
@@ -237,6 +250,9 @@ function on_message(self, message_id, message, sender)
 		start_change(self, message.scene, message.data)
 	elseif message_id == MAIN_MSG_ID.RESTART_GAME then
 		start_change(self, self.scene, self.scene_data)
+	elseif message_id == MAIN_MSG_ID.TOGGLE_PAUSE then
+		if not self.is_scene_running then return end -- the scene is changing
+		set_player_pause(self, not self.is_player_paused)
 	elseif message_id == SCREEN_COVERED then
 		self.is_screen_covered = true -- late_update goes on from here
 	end

@@ -1,0 +1,114 @@
+--
+-- pause_menu.gui_script
+--  A pause button in the top right corner, and a menu with Resume and Restart. Change how they look
+--  in pause_menu.gui. If you rename a node there, change it here too.
+--
+--  It only asks main.script to pause or restart. The menu opens and closes when main answers with
+--  PAUSE_CHANGED, so the P key works the same way.
+--
+--  It is in main.collection, on the "main" object, because a paused scene gets no input. That object
+--  also gets input before the game, so a tap on a button here is kept from the game.
+--
+lout("pause_menu script loaded")
+
+------------------------------------------------------------------------------- locals
+-- Defold's names for the devices that point at something, see action.source
+local POINTERS = {
+	[hash("mouse")] = true,
+	[hash("touch")] = true,
+}
+
+-- what each button in the menu asks main.script to do
+local MENU_BUTTONS = {
+	resume_button = MAIN_MSG_ID.TOGGLE_PAUSE,  -- answers with PAUSE_CHANGED
+	restart_button = MAIN_MSG_ID.RESTART_GAME, -- PAUSE_CHANGED comes once the screen is covered
+}
+
+local function show_menu(self, is_open)
+	self.is_open = is_open
+	gui.set_enabled(self.dim, is_open)
+	gui.set_enabled(self.menu, is_open)
+	gui.set_enabled(self.pause_button, not is_open)
+end
+
+-- Defold shrinks a GUI to fit the width of an upright phone, which makes the buttons too small to
+-- tap. This makes them as large as they are when the phone is on its side.
+local function set_sizes(self)
+	local width, height = window.get_size()
+	self.window_width, self.window_height = width, height
+	if width == 0 or height == 0 then return end -- minimized
+
+	local fit = math.min(width / gui.get_width(), height / gui.get_height()) -- what Defold does
+	local wanted = math.min(width, height) / gui.get_height()
+	local scale = math.max(wanted / fit, 1)
+	gui.set_scale(self.menu, vmath.vector3(scale, scale, 1))
+	gui.set_scale(self.pause_button, vmath.vector3(scale, scale, 1))
+end
+
+-- the name of the button at this point, or nil
+local function get_button_at(self, x, y)
+	if not self.is_open then
+		return gui.pick_node(self.pause_button, x, y) and "pause_button" or nil
+	end
+	for name in pairs(MENU_BUTTONS) do
+		if gui.pick_node(gui.get_node(name), x, y) then return name end
+	end
+end
+
+------------------------------------------------------------------------------- init
+function init(self)
+	lout("pause_menu init " .. msg.url())
+
+	self.dim = gui.get_node("dim") -- darkens the game behind the menu
+	self.menu = gui.get_node("menu")
+	self.pause_button = gui.get_node("pause_button")
+	self.pressed_button = nil      -- the button the finger or mouse went down on
+
+	gui.set_render_order(GUI_RENDER_ORDER.PAUSE_MENU)
+	set_sizes(self)
+	show_menu(self, false)
+	post_mgr.add_receiver(MAIN_MSG_ID.PAUSE_CHANGED)
+end
+
+------------------------------------------------------------------------------- final
+function final(self)
+	lout("pause_menu final")
+	post_mgr.remove_receiver(MAIN_MSG_ID.PAUSE_CHANGED)
+end
+
+------------------------------------------------------------------------------- on_input
+function on_input(self, action_id, action)
+	if action_id == nil or action.touch then return end -- ignore mouse movements and multi-touch
+	if not POINTERS[action.source] then return end      -- and the keyboard and gamepad
+
+	local button = get_button_at(self, action.x, action.y)
+
+	-- A button works when it is let go, and only if the press began on it too, so sliding off cancels.
+	if action_id == GAME_ACTION.TOUCH then
+		if action.pressed then
+			self.pressed_button = button
+		elseif action.released then
+			if button and button == self.pressed_button then
+				post_mgr.msg(MENU_BUTTONS[button] or MAIN_MSG_ID.TOGGLE_PAUSE) -- answers with PAUSE_CHANGED
+			end
+			self.pressed_button = nil
+		end
+	end
+
+	-- True keeps it from the game. One click can send several actions, such as touch and primary, and
+	-- this keeps them all, whatever they are called.
+	return button ~= nil
+end
+
+------------------------------------------------------------------------------- update
+function update(self, dt)
+	local width, height = window.get_size()
+	if width ~= self.window_width or height ~= self.window_height then set_sizes(self) end
+end
+
+------------------------------------------------------------------------------- on_message
+function on_message(self, message_id, message, sender)
+	if message_id == MAIN_MSG_ID.PAUSE_CHANGED then
+		show_menu(self, message.is_paused and not message.is_stepping)
+	end
+end

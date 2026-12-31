@@ -33,6 +33,24 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
   reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
   bottom of the screen, also in debug builds only.
+- Input action names are in `GAME_ACTION` (`game/game_actions.lua`) and, for the debug keys,
+  `DEBUG_ACTION` (`main/debug/debug_actions.lua`), globals set up in the render script. Use
+  `action_id == GAME_ACTION.TOUCH`, never `hash("touch")`. To add or rename an action, change it there
+  and in `game/game.input_binding`; the names of debug actions start with `debug_`. An unknown name
+  stops with an error.
+- Which GUI is drawn over which is set in one place, `game/assets/ui/gui_render_order.lua` (the
+  global `GUI_RENDER_ORDER`), from the debug displays at 15 to the pause menu at 12. Add a game's own GUIs
+  there, from 1 to 11, and call `gui.set_render_order(GUI_RENDER_ORDER.X)` in `init`. It works across
+  the two worlds: a GUI in the scene with a lower number is drawn under the pause menu and the fade.
+- `game/assets/ui/pause_menu.gui` has the pause button (top right) and the menu, with Resume and
+  Restart. Each game can change how they look there. It sits on the `main` object, because a paused
+  scene gets no input, and that also keeps taps on its buttons from the game. It only sends
+  `MAIN_MSG_ID.TOGGLE_PAUSE` or `RESTART_GAME` and opens or closes on `MAIN_MSG_ID.PAUSE_CHANGED`
+  (`{is_paused, is_stepping}`), which `main.script` sends for the player's own pause only (reason
+  "player", also from P). While stepping, the menu stays closed. Clicks and
+  taps on its buttons are kept from the game whatever their action is called, except `multitouch`: a
+  game that reads that still gets the finger that taps the pause button. The menu has no gamepad or
+  arrow key control.
 - A scene is a collection that `main.script` loads and unloads as a whole. The template has one, `game`.
   To add one, make a collection with its own name, and add a collection proxy for it to
   `game/game_scenes.go`, whose id is the scene's name. `main` needs no change. Which scene comes
@@ -182,9 +200,9 @@ The game only reacts to inputs bound in `game/game.input_binding`. For games: `u
 the bottom gamepad button, X on PlayStation). The left mouse button sends both `touch` and
 `primary`, so handle only one of them for a click. Also: left mouse
 (`touch`), which only `game.script` uses, for the "Touch!" message and click that show input and
-sound work; P (`pause`), period and slash (`step_frame`, `step_far`), R (`restart`, debug builds only) and Esc (`quick_exit`), handled by `main/main.script`, and backquote
-(`cycle_diag_info`), handled by `main/debug/diag_info.gui_script`; backslash (`cycle_log_mode`), the up and
-down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
+sound work; P (`pause`), period and slash (`debug_step_frame`, `debug_step_far`), R (`debug_restart`) and Esc (`debug_quick_exit`), handled by
+`main/main.script`, and backquote (`debug_cycle_diag_info`), handled by
+`main/debug/diag_info.gui_script`; backslash (`debug_cycle_log_mode`), the up and down actions (`up`, `down`) and multi-touch (`multitouch`), handled by
 `main/debug/log_view.gui_script`. The backquote key starts the diagnostic
 display (frame rate). A press within `CYCLE_WINDOW` (1.5 s) of the last one moves to the next
 display (frame rate and memory, the engine profiler, then back to frame rate); a press after

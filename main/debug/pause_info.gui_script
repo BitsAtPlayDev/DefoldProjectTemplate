@@ -50,7 +50,7 @@ function init(self)
 	self.frames_shown = 0   -- the number of frames stepped when last looked at
 	self.step_time_left = 0 -- how much longer to show the step message
 
-	gui.set_render_order(14) -- over the game's own GUIs
+	gui.set_render_order(GUI_RENDER_ORDER.PAUSE_INFO)
 end
 
 ------------------------------------------------------------------------------- final

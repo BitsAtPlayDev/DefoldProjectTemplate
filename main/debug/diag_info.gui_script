@@ -10,7 +10,7 @@ local diag_state = require "main.debug.diag_state"
 local gui_text = require "main.debug.gui_text"
 
 ------------------------------------------------------------------------------- locals
-local CYCLE_DIAG_INFO = hash("cycle_diag_info") -- the key's action, and the message from log_view
+local MSG_CYCLE_DIAG_INFO = hash("cycle_diag_info") -- from log_view, after a two-finger tap
 
 local AVERAGE_WINDOW = 1.5 -- seconds of frames averaged for the frame rate
 local SPIKE_MS = 50        -- a frame slower than this (in ms) is logged
@@ -87,7 +87,7 @@ function init(self)
 	})
 
 	if IS_DEBUG then
-		gui.set_render_order(15) -- the highest, so the text is drawn over the game's own GUIs
+		gui.set_render_order(GUI_RENDER_ORDER.DIAG_INFO)
 		make_lines(self)
 	end
 
@@ -107,7 +107,7 @@ function on_input(self, action_id, action)
 
 	-- check for debug hot-keys
 	if IS_DEBUG then
-		if action_id == CYCLE_DIAG_INFO and action.released then
+		if action_id == DEBUG_ACTION.CYCLE_DIAG_INFO and action.released then
 			cycle_diag_info(self)
 			return true
 		end
@@ -139,5 +139,5 @@ end
 
 ------------------------------------------------------------------------------- on_message
 function on_message(self, message_id, message)
-	if message_id == CYCLE_DIAG_INFO then cycle_diag_info(self) end
+	if message_id == MSG_CYCLE_DIAG_INFO then cycle_diag_info(self) end
 end

@@ -32,6 +32,12 @@ _G.post_mgr = require("util.post_manager")
 post_mgr.init(MAIN_MSG_ID)
 post_mgr.init(GAME_MSG_ID)
 
+-- the names of the inputs in game.input_binding
+_G.GAME_ACTION = require("game.game_actions")
+_G.DEBUG_ACTION = require("main.debug.debug_actions")
+
+_G.GUI_RENDER_ORDER = require("game.assets.ui.gui_render_order") -- which GUI is drawn over which
+
 
 lout("IS_DEBUG", IS_DEBUG)
 lout("IS_EDITOR", IS_EDITOR)

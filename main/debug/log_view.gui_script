@@ -13,10 +13,6 @@ local two_finger = require("main.debug.two_finger_input")
 local gui_text = require("main.debug.gui_text")
 local stick = require("util.stick_presses")
 
-local KEY_CYCLE_LOG_MODE = hash("cycle_log_mode")
-local ACTION_UP = hash("up")
-local ACTION_DOWN = hash("down")
-local MULTITOUCH = hash("multitouch")
 local MSG_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 
 local SYSTEM = sys.get_sys_info()
@@ -160,7 +156,7 @@ function init(self)
 
 	if not IS_DEBUG then return end
 
-	gui.set_render_order(15) -- the highest, so the log is drawn over the game's own GUIs
+	gui.set_render_order(GUI_RENDER_ORDER.LOG_VIEW)
 	size_log_box(self)
 	self.drag = 0         -- pixels dragged that have not yet made a whole line
 	self.touches = two_finger.new({ tap_time = 0.4, move_tolerance = 10 * gui_text.pixels_per_point() })
@@ -175,12 +171,12 @@ end
 function on_input(self, action_id, action)
 	if not IS_DEBUG then return end
 
-	if action_id == KEY_CYCLE_LOG_MODE and action.pressed then
+	if action_id == DEBUG_ACTION.CYCLE_LOG_MODE and action.pressed then
 		cycle_log_mode(self)
 		return true
 	end
 
-	if action_id == MULTITOUCH then
+	if action_id == GAME_ACTION.MULTITOUCH then
 		local gesture = two_finger.update(self.touches, action.touch, socket.gettime())
 		if gesture then return on_gesture(self, gesture) end
 		return
@@ -188,12 +184,12 @@ function on_input(self, action_id, action)
 
 	-- the arrows scroll the log, and are kept from the game, only while it is showing
 	if log_buffer.shared.mode ~= log_buffer.MODE_SCROLL then return end
-	if action_id == ACTION_UP or action_id == ACTION_DOWN then
+	if action_id == GAME_ACTION.UP or action_id == GAME_ACTION.DOWN then
 		local pressed = stick.is_pressed(action_id, action)
 		if pressed or stick.is_repeated(action_id, action) then -- repeated: the key is held down
 			-- the first press counts as a repeat too, so test for pressed
 			local lines = pressed and 1 or LINES_PER_REPEAT
-			local count = action_id == ACTION_UP and lines or -lines
+			local count = action_id == GAME_ACTION.UP and lines or -lines
 			log_buffer.scroll(log_buffer.shared, count, #self.rows)
 		end
 		return true
