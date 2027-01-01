@@ -3,7 +3,7 @@
 --  Remembers values for the next time the game starts. There are two sections, so a game can start
 --  over without losing the player's settings:
 --
---    local game_save = require("util.game_save")
+--    local game_save = require("game_api.game_save")
 --    game_save.set(game_save.PROGRESS, "high_score", 1200)
 --    game_save.get(game_save.PROGRESS, "high_score", 0)  -- 0 if it was never set
 --    game_save.clear(game_save.PROGRESS)

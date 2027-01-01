@@ -1,8 +1,8 @@
 --
 -- test_game_sound.lua
 --
-local game_save = require "util.game_save"
-local game_sound = require "util.game_sound"
+local game_save = require "game_api.game_save"
+local game_sound = require "game_api.game_sound"
 
 return function()
 	describe("game_sound", function()

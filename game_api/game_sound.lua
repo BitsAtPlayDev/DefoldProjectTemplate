@@ -4,7 +4,7 @@
 --  silence them. To add one, add a sound component to the "effects" or the "music" object there; its
 --  id is the name. Set its Group to "effects" or "music" too, or the player can't turn it off.
 --
---    local game_sound = require("util.game_sound")
+--    local game_sound = require("game_api.game_sound")
 --    game_sound.play_effect("click")
 --    game_sound.play_effect("click", { gain = 0.5, speed = 1.2 })  -- the options of sound.play
 --    game_sound.stop_effect("click")
@@ -26,7 +26,7 @@
 --  during the pause does play, so a pause menu can click. Music goes on during a pause, but quieter:
 --  see Paused Music Volume in game.project, under Game.
 --
-local game_save = require("util.game_save")
+local game_save = require("game_api.game_save")
 
 local M = {}
 

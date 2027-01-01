@@ -1,7 +1,7 @@
 --
 -- test_stick_presses.lua
 --
-local stick = require "util.stick_presses"
+local stick = require "game_api.stick_presses"
 
 local UP = hash("up")
 

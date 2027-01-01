@@ -6,7 +6,7 @@
 --
 lout("pause_info script loaded")
 
-local game_pause = require("util.game_pause")
+local game_pause = require("main.game_pause")
 local gui_text = require("main.debug.gui_text")
 
 ------------------------------------------------------------------------------- locals

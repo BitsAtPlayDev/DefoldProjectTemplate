@@ -10,11 +10,15 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   `post_mgr` works across both. `go.*` functions can't reach objects in the other world.
 - `game/game.render_script` defines the globals `lout`, `inspect`, `fmt`, `ffmt`, `IS_EDITOR`
   and `IS_DEBUG` (needs `script.shared_state = 1`). The user's additions are marked `--[[ DAG ]]`.
-- `util/` holds modules a game can use. Displays and modules only for developing go in `main/debug/`.
+- Where a module goes:
+  - `game_api/`: what a game's scripts call but don't edit. `main` needs these files too.
+  - `main/`: what a game never calls or edits. A game sends messages instead (`MAIN_MSG_ID`).
+  - `main/debug/`: displays and modules only for developing.
+  - `util/`: optional helpers that work on their own (`lout`, `inspect`).
 - Log with `lout(...)` rather than `print`.
 - In debug builds `lout` also keeps the last 200 lines in `main/debug/log_buffer.lua`, which
   `main/debug/log_view.gui_script` shows on screen (top right). Only `lout` messages appear there.
-- For events between unrelated objects, use the globals `post_mgr` (`util/post_manager.lua`) and
+- For events between unrelated objects, use the globals `post_mgr` (`game_api/post_manager.lua`) and
   `GAME_MSG_ID` (`game/game_message_ids.lua`), also set up in the render script. Add new IDs to that
   file. System messages that suit any game are in `MAIN_MSG_ID` (`main/main_message_ids.lua`)
   instead, and work the same way. Call `post_mgr.add_receiver(GAME_MSG_ID.X)` in `init` and `post_mgr.remove_receiver(GAME_MSG_ID.X)`
@@ -26,9 +30,11 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   they're listed in the collection, so `log_view` and `diag_info` get it before `main.script`.
   They all get it, even if one returns true. That only keeps input from other objects, so the
   proxy is on its own object, behind `main`.
-- To pause the game, use `game_pause.set(reason, true)` and `false` (`util/game_pause.lua`). It runs
-  again when no reason is left. It works through the proxy, so `update` still runs, with `dt` at 0.
-  The game gets no input while paused, so it can miss the release of a key held at that moment.
+- To pause from a game's script, send `MAIN_MSG_ID.TOGGLE_PAUSE`, never call `main/game_pause.lua`:
+  Poki wouldn't be told that play has stopped. Code in `main/` uses `game_pause.set(reason, true)` and
+  `false`. The game runs again when no reason is left. It works through the proxy, so `update` still
+  runs, with `dt` at 0. The game gets no input while paused, so it can miss the release of a key held
+  at that moment.
   In debug builds, `.` runs a paused game for one frame and `/` for 15 (`STEP_FRAMES` in
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
   reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
@@ -73,7 +79,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 - Settings a game may want to change go under `[game]` in `game.project`, rather than in the code in
   `main/`. `game.properties` defines them for the editor.
 - Save values with `game_save.set(game_save.PROGRESS, "high_score", 1200)` and read them with
-  `game_save.get(game_save.PROGRESS, "high_score", 0)` (`util/game_save.lua`), from any script. The
+  `game_save.get(game_save.PROGRESS, "high_score", 0)` (`game_api/game_save.lua`), from any script. The
   other section is `SETTINGS`; `game_save.clear(section)` empties one and keeps the other. It saves by
   itself, at most once a second and when the game closes. In debug builds the saved values and the
   path are logged at the start. To start fresh on the Mac, delete
@@ -89,7 +95,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   playing, carries on through a restart, and goes on during a pause at `paused_music_volume`
   (`game.project`, under Game), while effects stop. `placeholder_music` was generated for this template, so there is
   no license to mind; `game.script` starts it.
-- Play sound effects with `game_sound.play_effect("name")` (`util/game_sound.lua`), from any script.
+- Play sound effects with `game_sound.play_effect("name")` (`game_api/game_sound.lua`), from any script.
   The names are the component ids in `game/game_sounds.collection`, which has an `effects` and a
   `music` object. Each function looks only in its own object, so a new sound must go in the right one.
   In debug builds, a name that isn't there gives an error with the line that asked for it;
@@ -107,20 +113,20 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   only while the computer was taking screenshots of the phone over adb.
 - If sound comes late, check the output first. A Bluetooth speaker added about 240 ms, and in a
   browser Defold then also lengthens its own queue. On the Mac's own speaker it was instant.
-- `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
+- `game_api/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a
   gamepad, from the engine's `action.source`. `main.script` passes it every input and sends
   `MAIN_MSG_ID.INPUT_DEVICE_CHANGED` (`{device}`) on a change; read `input_device.current` in
   `init`. It starts as "keyboard" until the first input, on phones too. A press or click switches
   at once; the mouse must travel `MOVE_DISTANCE` (40 pixels) with no other input in between, so a
   bump doesn't.
-- For menus and other one-step controls, use `util/stick_presses.lua` instead of `action.pressed`, which
+- For menus and other one-step controls, use `game_api/stick_presses.lua` instead of `action.pressed`, which
   needs a stick push past 90% and can fire several times for one push. For smooth movement, use
   `action.value`. In `game.input_binding`, list a stick after any button or D-pad with the same
   action, or the engine (1.14.2) may not report the stick's return.
 - Engine bug in Android apps (1.14.2): a gamepad's sticks, triggers and D-pad also arrive as mouse
   movement (`action_id == nil`, `source` "mouse") that jumps to the top left corner. Game code that
   follows the pointer must ignore it. `input_device` counts only clicks as the mouse there.
-- Poki: `util/poki_calls.lua` holds everything Poki is told, and only `main.script` uses it. A game
+- Poki: `main/poki_calls.lua` holds everything Poki is told, and only `main.script` uses it. A game
   sends `MAIN_MSG_ID.GAMEPLAY_STARTED` when the player starts to play and `GAMEPLAY_STOPPED` when they
   die, finish or go to a menu, always before `RESTART_GAME` or `CHANGE_SCENE`. Pausing and resuming
   are reported without the game. There is an ad break on Resume, on every `RESTART_GAME`, and on
@@ -328,6 +334,9 @@ keyboard input works in Claude's built-in browser (confirmed by the user).
 - `tools/defold.py` and the Automation Bridge do not work here (the game logs
   `debug web server is unavailable`). Use the browser for screenshots and input.
 - `print` output goes to the browser console, not the editor console.
+- If the build fails with "unknown luaJIT command or jit.* modules not installed", restart the editor. Its
+  unpacked tools were gone from the temporary folder after it had been open for days (macOS probably
+  cleans them up), and a restart fixed it. Desktop runs still worked.
 - Claude's built-in browser: drag (release position) and wheel registered, but instant
   clicks and key taps did not. Events dispatched from JavaScript with a delay between
   down and up did register (mouse press, Space hold). Repeated key presses closer than

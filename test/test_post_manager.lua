@@ -2,7 +2,7 @@
 -- test_post_manager.lua
 --
 local mock = require "deftest.mock.mock"
-local post_manager = require "util.post_manager"
+local post_manager = require "game_api.post_manager"
 
 -- IDs used only by these tests
 local IDS = { TEST_EVENT = hash("test_event") }

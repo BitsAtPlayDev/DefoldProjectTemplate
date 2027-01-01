@@ -10,13 +10,13 @@ return function()
 
 		-- a fresh copy of the module, as after starting the game again
 		local function restart()
-			package.loaded["util.game_save"] = nil
-			game_save = require("util.game_save")
+			package.loaded["game_api.game_save"] = nil
+			game_save = require("game_api.game_save")
 		end
 
 		before(function()
 			file, saves = {}, 0
-			real.module, real.load, real.save = package.loaded["util.game_save"], sys.load, sys.save
+			real.module, real.load, real.save = package.loaded["game_api.game_save"], sys.load, sys.save
 			sys.load = function() return file end
 			sys.save = function(_, data)
 				saves = saves + 1
@@ -30,7 +30,7 @@ return function()
 		end)
 
 		after(function()
-			package.loaded["util.game_save"], sys.load, sys.save = real.module, real.load, real.save
+			package.loaded["game_api.game_save"], sys.load, sys.save = real.module, real.load, real.save
 		end)
 
 		test("gives the default until something is set", function()

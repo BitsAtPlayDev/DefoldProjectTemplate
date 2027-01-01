@@ -1,7 +1,7 @@
 --
 -- test_game_pause.lua
 --
-local game_pause = require "util.game_pause"
+local game_pause = require "main.game_pause"
 
 return function()
 	describe("game_pause", function()

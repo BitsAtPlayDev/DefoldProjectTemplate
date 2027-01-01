@@ -28,7 +28,7 @@ lout("render script loaded")
 -- global message passing; init needs lout, and runs again if this script is hot-reloaded
 _G.MAIN_MSG_ID = require("main.main_message_ids") -- system messages, for any game
 _G.GAME_MSG_ID = require("game.game_message_ids") -- this game's messages
-_G.post_mgr = require("util.post_manager")
+_G.post_mgr = require("game_api.post_manager")
 post_mgr.init(MAIN_MSG_ID)
 post_mgr.init(GAME_MSG_ID)
 

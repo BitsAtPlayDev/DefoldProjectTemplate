@@ -6,7 +6,7 @@
 --  A game only reads M.current, for example when a sign with a button prompt appears, and
 --  listens for the message in case the player switches:
 --
---    local input_device = require("util.input_device")
+--    local input_device = require("game_api.input_device")
 --    show_prompt(input_device.current)                           -- in init
 --    post_mgr.add_receiver(MAIN_MSG_ID.INPUT_DEVICE_CHANGED)     -- in init
 --    post_mgr.remove_receiver(MAIN_MSG_ID.INPUT_DEVICE_CHANGED)  -- in final
@@ -17,7 +17,7 @@
 --
 --  To compare, use the names below: input_device.current == input_device.GAMEPAD
 --
-local stick = require("util.stick_presses")
+local stick = require("game_api.stick_presses")
 
 local M = {}
 

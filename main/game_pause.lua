@@ -3,7 +3,9 @@
 --  Stops the game's time, and keeps input from it, for as long as anything needs it paused.
 --  Each reason is separate, so an ad that ends doesn't resume a game the player has paused.
 --
---    local game_pause = require("util.game_pause")
+--  Only for code in main/. A game sends MAIN_MSG_ID.TOGGLE_PAUSE, so that Poki is told as well.
+--
+--    local game_pause = require("main.game_pause")
 --    game_pause.set("ad", true)   -- pause
 --    game_pause.set("ad", false)  -- resume, unless there is another reason
 --

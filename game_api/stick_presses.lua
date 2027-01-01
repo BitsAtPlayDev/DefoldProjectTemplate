@@ -5,7 +5,7 @@
 --  Keys, buttons and the D-pad work the same way through this. For smooth movement, use
 --  action.value instead.
 --
---    local stick = require("util.stick_presses")
+--    local stick = require("game_api.stick_presses")
 --    if stick.is_pressed(action_id, action) then  -- in on_input
 --
 --  All scripts share it. The first to ask about an input works out the answer, and the rest get

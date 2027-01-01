@@ -24,12 +24,12 @@
 --
 lout("main script loaded")
 
-local input_device = require("util.input_device")
-local stick = require("util.stick_presses")
-local game_save = require("util.game_save")
-local game_pause = require("util.game_pause")
-local game_sound = require("util.game_sound")
-local poki_calls = require("util.poki_calls")
+local input_device = require("game_api.input_device")
+local stick = require("game_api.stick_presses")
+local game_save = require("game_api.game_save")
+local game_pause = require("main.game_pause")
+local game_sound = require("game_api.game_sound")
+local poki_calls = require("main.poki_calls")
 
 if not _G.IS_DEBUG then
 	assert = function(...) return ... end -- disable asserts, keep the return values

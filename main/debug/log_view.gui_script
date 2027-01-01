@@ -11,7 +11,7 @@ lout("log_view script loaded")
 local log_buffer = require("main.debug.log_buffer")
 local two_finger = require("main.debug.two_finger_input")
 local gui_text = require("main.debug.gui_text")
-local stick = require("util.stick_presses")
+local stick = require("game_api.stick_presses")
 
 local MSG_CYCLE_DIAG_INFO = hash("cycle_diag_info")
 

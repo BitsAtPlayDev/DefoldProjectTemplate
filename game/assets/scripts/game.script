@@ -3,7 +3,7 @@
 --
 lout("game script loaded")
 
-local game_sound = require("util.game_sound")
+local game_sound = require("game_api.game_sound")
 
 ------------------------------------------------------------------------------- debug
 go.property("show_game_area", false) -- tick in the editor to show the outline (debug builds only)

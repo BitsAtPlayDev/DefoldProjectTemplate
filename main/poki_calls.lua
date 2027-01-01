@@ -16,8 +16,8 @@
 --  Without the Poki SDK, each call only goes to the log. An ad then takes PRETEND_TIME in debug builds
 --  and is skipped in release builds.
 --
-local game_pause = require("util.game_pause")
-local game_sound = require("util.game_sound")
+local game_pause = require("main.game_pause")
+local game_sound = require("game_api.game_sound")
 
 local M = {}
 

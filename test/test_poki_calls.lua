@@ -3,7 +3,7 @@
 --
 return function()
 	describe("poki_calls", function()
-		local NAMES = { "util.poki_calls", "util.game_pause", "util.game_sound" }
+		local NAMES = { "main.poki_calls", "main.game_pause", "game_api.game_sound" }
 		local real = {}
 		local calls     -- what Poki was told, in order
 		local answer    -- call it with a status, as Poki does
@@ -13,9 +13,9 @@ return function()
 		before(function()
 			for _, name in ipairs(NAMES) do real[name] = package.loaded[name] end
 			calls, answer, is_paused, is_silent = {}, nil, false, false
-			package.loaded["util.game_pause"] = { set = function(_, is_on) is_paused = is_on end }
-			package.loaded["util.game_sound"] = { set_silent = function(_, is_on) is_silent = is_on end }
-			package.loaded["util.poki_calls"] = nil
+			package.loaded["main.game_pause"] = { set = function(_, is_on) is_paused = is_on end }
+			package.loaded["game_api.game_sound"] = { set_silent = function(_, is_on) is_silent = is_on end }
+			package.loaded["main.poki_calls"] = nil
 
 			local function add(name) calls[#calls + 1] = name end
 			_G.poki_sdk = {
@@ -26,7 +26,7 @@ return function()
 				commercial_break = function(callback) add("ad"); answer = function(status) callback(nil, status) end end,
 				rewarded_break = function(callback) add("reward"); answer = function(status) callback(nil, status) end end,
 			}
-			poki_calls = require("util.poki_calls")
+			poki_calls = require("main.poki_calls")
 		end)
 
 		after(function()

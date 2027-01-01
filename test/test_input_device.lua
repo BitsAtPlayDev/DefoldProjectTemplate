@@ -1,8 +1,8 @@
 --
 -- test_input_device.lua
 --
-local input_device = require "util.input_device"
-local stick = require "util.stick_presses"
+local input_device = require "game_api.input_device"
+local stick = require "game_api.stick_presses"
 
 return function()
 	describe("input_device", function()

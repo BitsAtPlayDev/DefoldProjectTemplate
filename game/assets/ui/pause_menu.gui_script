@@ -11,7 +11,7 @@
 --
 lout("pause_menu script loaded")
 
-local game_sound = require("util.game_sound")
+local game_sound = require("game_api.game_sound")
 
 ------------------------------------------------------------------------------- locals
 -- Defold's names for the devices that point at something, see action.source
