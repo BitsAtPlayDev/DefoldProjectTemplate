@@ -120,13 +120,21 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 - Engine bug in Android apps (1.14.2): a gamepad's sticks, triggers and D-pad also arrive as mouse
   movement (`action_id == nil`, `source` "mouse") that jumps to the top left corner. Game code that
   follows the pointer must ignore it. `input_device` counts only clicks as the mouse there.
-- Poki SDK: not included; add it only when a game is ready for it, and test it in an HTML5 build.
-  The extension is `https://github.com/defold/extension-poki-sdk` (4.1.0 was current when
-  checked). Call its gameplay start and stop when play really starts and ends (death, pause,
-  level end), and ask for ads only between rounds. Block input during an ad. Put what follows
-  an ad in its callback, and make the call from a script that won't be deleted, or the callback
-  never runs. An earlier wrapper, never tried with the real SDK, is in
-  DefoldProjectTemplate's own git history: `git show ceb1648:util/poki_bridge.lua`.
+- Poki: `util/poki_calls.lua` holds everything Poki is told, and only `main.script` uses it. A game
+  sends `MAIN_MSG_ID.GAMEPLAY_STARTED` when the player starts to play and `GAMEPLAY_STOPPED` when they
+  die, finish or go to a menu, always before `RESTART_GAME` or `CHANGE_SCENE`. Pausing and resuming
+  are reported without the game. There is an ad break on Resume, on every `RESTART_GAME`, and on
+  `CHANGE_SCENE` with `ad_break = true`, which is only for the way into play, never to a menu. For a
+  reward, send `SHOW_REWARD_AD` after `GAMEPLAY_STOPPED`; `REWARD_AD_DONE` says whether to give it,
+  and after that the game sends `GAMEPLAY_STARTED` if play goes on. During a break the game is paused,
+  silent and without input.
+- Poki is strict about the order of these calls, and the user wants a wrong order to be an error. It is
+  one in debug builds; release builds put it right. The rules are at
+  https://sdk.poki.com/sdk-documentation.html and https://sdk.poki.com/new-requirements.
+- The Poki SDK itself isn't included. Without it the calls only go to the log ("poki: ..."), and an ad
+  takes half a second in debug builds. Add https://github.com/defold/extension-poki-sdk (4.1.0 was
+  current when checked) when a game is ready for it, and check the calls in the Poki Inspector. Nothing
+  in the extension's Lua functions reports that loading has finished; check whether it does so itself.
 - Keep the boilerplate functions in `game/assets/scripts/game.script`; the user wants them
   there as a starting point. Don't tidy them away.
 - In scripts, keep event functions in the order the engine calls them: `init`, `final`, then

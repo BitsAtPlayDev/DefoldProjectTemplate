@@ -46,6 +46,13 @@ end
 
 ------------------------------------------------------------------------------- on_input
 function on_input(self, action_id, action)
+	-- Poki wants to know when the player starts to play, and when play stops. Send GAMEPLAY_STOPPED when the
+	-- player dies or finishes, before RESTART_GAME or CHANGE_SCENE. Pausing is reported without you.
+	if action.pressed and not self.is_playing then
+		self.is_playing = true
+		post_mgr.msg(MAIN_MSG_ID.GAMEPLAY_STARTED)
+	end
+
 	-- Only shows that input and sound work. Remove it when you start on your game.
 	if action_id == GAME_ACTION.TOUCH and action.pressed then
 		lout("Touch!")

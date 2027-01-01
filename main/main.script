@@ -29,6 +29,7 @@ local stick = require("util.stick_presses")
 local game_save = require("util.game_save")
 local game_pause = require("util.game_pause")
 local game_sound = require("util.game_sound")
+local poki_calls = require("util.poki_calls")
 
 if not _G.IS_DEBUG then
 	assert = function(...) return ... end -- disable asserts, keep the return values
@@ -63,9 +64,19 @@ local DESKTOP_SYSTEMS = { Darwin = true, Windows = true, Linux = true } -- sys.g
 -- menu opens and closes on PAUSE_CHANGED, see game/assets/ui/pause_menu.gui_script.
 -- is_stepping is for the debug keys: the menu stays closed then, so it doesn't cover the game.
 local function set_player_pause(self, is_paused, is_stepping)
+	if is_paused and not self.is_player_paused then poki_calls.pause_gameplay() end
 	self.is_player_paused = is_paused
 	game_pause.set(PLAYER_PAUSED, is_paused) -- other reasons stay until whatever set them is done
 	post_mgr.msg(MAIN_MSG_ID.PAUSE_CHANGED, { is_paused = is_paused, is_stepping = is_stepping == true })
+end
+
+local function toggle_pause(self)
+	if not self.is_scene_running or poki_calls.is_ad_break_on() then return end
+	if self.is_player_paused then
+		poki_calls.resume_gameplay(function() set_player_pause(self, false) end) -- perhaps after an ad
+	else
+		set_player_pause(self, true)
+	end
 end
 
 ------------------------------------------------------------------------------- changing scenes
@@ -74,7 +85,8 @@ end
 -- sounds keep playing.
 --
 -- It takes several frames, because of how Defold unloads:
---   1. on_message gets CHANGE_SCENE or RESTART_GAME, and asks screen_fade to cover the screen.
+--   1. on_message gets CHANGE_SCENE or RESTART_GAME. If the player goes on playing, there may be an
+--      ad first. Then it asks screen_fade to cover the screen.
 --   2. When it is covered, late_update calls unload_scene, which ends the old scene.
 --   3. In the next frame, on_message gets proxy_unloaded and loads the new scene.
 --   4. When the new scene's scripts have had init, on_message calls start_scene, which sends
@@ -93,16 +105,21 @@ local function get_proxy(scene)
 	return msg.url(GAME_SCENES .. "#" .. scene)
 end
 
-local function start_change(self, scene, data)
-	if not self.is_scene_running then return end -- another change is still going on
+local function start_scene_change(self, scene, data, has_ad_break, sender)
+	if not self.is_scene_running or poki_calls.is_ad_break_on() then return end -- another change is still going on
 	if not pcall(collectionproxy.get_resources, get_proxy(scene)) then
 		lout("there is no scene named " .. scene .. " in game/game_scenes.go")
 		return
 	end
-	self.is_scene_running = false         -- on_input now keeps input from the old scene
+	poki_calls.end_scene(sender)
+	self.is_scene_running = false -- on_input now keeps input from the old scene
 	self.next_scene = scene
 	self.scene_data = data or {}
-	msg.post(SCREEN_FADE, "cover_screen") -- answers with screen_covered
+
+	local function cover_screen()
+		msg.post(SCREEN_FADE, "cover_screen") -- answers with screen_covered
+	end
+	if has_ad_break then poki_calls.commercial_break(cover_screen) else cover_screen() end
 end
 
 -- Only call this from late_update, see above.
@@ -148,6 +165,9 @@ function init(self)
 	post_mgr.add_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.add_receiver(MAIN_MSG_ID.RESTART_GAME)
 	post_mgr.add_receiver(MAIN_MSG_ID.TOGGLE_PAUSE)
+	post_mgr.add_receiver(MAIN_MSG_ID.GAMEPLAY_STARTED)
+	post_mgr.add_receiver(MAIN_MSG_ID.GAMEPLAY_STOPPED)
+	post_mgr.add_receiver(MAIN_MSG_ID.SHOW_REWARD_AD)
 	self.is_player_paused = false
 	self.is_scene_running = false  -- also false while the scene changes
 	self.is_screen_covered = false -- true when a scene change can go on
@@ -163,6 +183,9 @@ function final(self)
 	post_mgr.remove_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.remove_receiver(MAIN_MSG_ID.RESTART_GAME)
 	post_mgr.remove_receiver(MAIN_MSG_ID.TOGGLE_PAUSE)
+	post_mgr.remove_receiver(MAIN_MSG_ID.GAMEPLAY_STARTED)
+	post_mgr.remove_receiver(MAIN_MSG_ID.GAMEPLAY_STOPPED)
+	post_mgr.remove_receiver(MAIN_MSG_ID.SHOW_REWARD_AD)
 	msg.post(".", "release_input_focus")
 end
 
@@ -175,7 +198,9 @@ function on_input(self, action_id, action)
 	end
 
 	if action_id == nil then return end -- ignore mouse movements
-	if not self.is_scene_running then return true end -- no input while the scene changes
+
+	-- no input while the scene changes, or during an ad
+	if not self.is_scene_running or poki_calls.is_ad_break_on() then return true end
 
 	-- check for debug hot-keys
 	if IS_DEBUG then
@@ -184,6 +209,7 @@ function on_input(self, action_id, action)
 			return true
 		end
 		if action_id == DEBUG_ACTION.RESTART and action.pressed then
+			if poki_calls.is_game_playing() then poki_calls.stop_gameplay() end -- a game does this itself
 			post_mgr.msg(MAIN_MSG_ID.RESTART_GAME)
 			return true
 		end
@@ -202,7 +228,7 @@ function on_input(self, action_id, action)
 		end
 	end
 	if action_id == GAME_ACTION.PAUSE and action.pressed then
-		set_player_pause(self, not self.is_player_paused)
+		toggle_pause(self)
 		return true
 	end
 end
@@ -253,12 +279,20 @@ function on_message(self, message_id, message, sender)
 	elseif message_id == PROXY_UNLOADED then
 		load_scene(self) -- the old scene is gone
 	elseif message_id == MAIN_MSG_ID.CHANGE_SCENE then
-		start_change(self, message.scene, message.data)
+		start_scene_change(self, message.scene, message.data, message.ad_break, sender)
 	elseif message_id == MAIN_MSG_ID.RESTART_GAME then
-		start_change(self, self.scene, self.scene_data)
+		start_scene_change(self, self.scene, self.scene_data, true, sender)
 	elseif message_id == MAIN_MSG_ID.TOGGLE_PAUSE then
-		if not self.is_scene_running then return end -- the scene is changing
-		set_player_pause(self, not self.is_player_paused)
+		toggle_pause(self)
+	elseif message_id == MAIN_MSG_ID.GAMEPLAY_STARTED then
+		poki_calls.start_gameplay(sender)
+	elseif message_id == MAIN_MSG_ID.GAMEPLAY_STOPPED then
+		poki_calls.stop_gameplay(sender)
+	elseif message_id == MAIN_MSG_ID.SHOW_REWARD_AD then
+		if not self.is_scene_running or poki_calls.is_ad_break_on() then return end
+		poki_calls.rewarded_break(function(is_rewarded)
+			post_mgr.msg(MAIN_MSG_ID.REWARD_AD_DONE, { is_rewarded = is_rewarded })
+		end, sender)
 	elseif message_id == SCREEN_COVERED then
 		self.is_screen_covered = true -- late_update goes on from here
 	end
