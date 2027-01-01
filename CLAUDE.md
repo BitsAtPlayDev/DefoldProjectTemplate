@@ -145,7 +145,9 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   opens the game in the Poki Inspector, which lists the calls and shows test ads.
 - The Inspector's warning `rewrite_query_params` is not from our code when the game is served by the
   editor: its web server forwards `/html5` to `/html5/index.html` and drops what follows the `?`, which
-  Poki's SDK checks for. Look into it only if it shows up for a game uploaded to Poki.
+  Poki's SDK checks for. The user checked that it is gone when the Inspector opens the page directly:
+  `https://inspector.poki.dev/?game=external-http://localhost:<port>/html5/index.html`, with the port
+  from `.internal/editor.port`. Look into it only if it shows up for a game uploaded to Poki.
 - Tried with the real SDK 4.1.1 on 2027-01-01, in a copy of the template: loading finished (the
   extension reports it), start, pause, resume with and without an ad, and restart arrive in the right
   order, and the game is silent and ignores P during an ad. Not tried: reward ads and cloud saving.
