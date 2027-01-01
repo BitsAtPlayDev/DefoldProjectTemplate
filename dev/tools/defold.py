@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Helpers for the running Defold game.
 
-Usage: python3 tools/defold.py stop
-       python3 tools/defold.py screenshot [output.png]
-       python3 tools/defold.py test
+Usage: python3 dev/tools/defold.py stop
+       python3 dev/tools/defold.py screenshot [output.png]
+       python3 dev/tools/defold.py test
 """
 
 import json
@@ -16,10 +16,10 @@ import time
 import urllib.error
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 # game.project lines for the real game and for the tests
 MAIN_LINE = b"main_collection = /main/main.collectionc"
-TEST_LINE = b"main_collection = /test/test.collectionc"
+TEST_LINE = b"main_collection = /dev/test/test.collectionc"
 
 
 def fetch(url, data=None, headers={}, timeout=5):

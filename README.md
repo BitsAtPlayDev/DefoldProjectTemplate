@@ -4,8 +4,8 @@ A starting point for Defold projects that work well with an AI coding assistant 
 
 ## What's included
 
-- **Automation Bridge** (debug builds): lets a script or an AI assistant take screenshots and send input to the running game. `python3 tools/defold.py screenshot` and `stop` use it.
-- **Unit tests** with DefTest: `python3 tools/defold.py test` runs them and prints the report. Tests for `post_manager`, the diagnostic display logic, the on-screen log's message store, its two-finger gestures, the input device tracking, the stick presses, pausing, saving, sound and the Poki calls are included as examples.
+- **Automation Bridge** (debug builds): lets a script or an AI assistant take screenshots and send input to the running game. `python3 dev/tools/defold.py screenshot` and `stop` use it.
+- **Unit tests** with DefTest: `python3 dev/tools/defold.py test` runs them and prints the report. Tests for `post_manager`, the diagnostic display logic, the on-screen log's message store, its two-finger gestures, the input device tracking, the stick presses, pausing, saving, sound and the Poki calls are included as examples.
 - **Window setup** with DefOS: the window opens at the `[display]` size, centered, with no visible jump. A development-only position override is explained in `main/main.script`.
 - **Global event passing**: `post_mgr` and `GAME_MSG_ID` are set up in the render script, for events between objects that aren't parent and child. New message IDs go in `game/game_message_ids.lua`. System messages that suit any game are in `MAIN_MSG_ID`, from `main/main_message_ids.lua`.
 - **Basic controls**: `up`, `down`, `left`, `right` and `primary` work with the keyboard (arrows or WASD, and Space), the mouse (left button for `primary`) and a gamepad (left stick or D-pad, and the bottom button). Scripts use the names in `game/game_actions.lua`, such as `GAME_ACTION.PRIMARY`; the debug keys have theirs in `main/debug/debug_actions.lua`.
@@ -41,9 +41,8 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 |---|---|
 | `main/` | Entry collection and script. It loads the scenes listed in `game/game_scenes.go`, and has the fade that hides a change. Making a game shouldn't need changes here. |
 | `main/debug/` | Tools for making the game, active only in debug builds: the diagnostic display, the on-screen log and the pause message. |
-| `game/` | The game itself, the render script, input bindings and message IDs. |
+| `game/` | The game itself, the render script, input bindings and message IDs. In `assets/ui/` are the pause menu and the look of the web page around the game (`web_page_theme.css`), for you to change. |
 | `game_api/` | What your game's scripts call but don't edit: messages (`post_manager`), sound, saving, input devices and stick presses. |
 | `util/` | Optional helpers that work on their own: `lout` and `inspect`. |
-| `test/` | Unit tests and the collection that runs them. |
-| `tools/` | `defold.py`, the helper script. |
-| `web/` | HTML5 stylesheet. |
+| `dev/test/` | Unit tests and the collection that runs them. |
+| `dev/tools/` | `defold.py`, the helper script. |

@@ -1,3 +1,10 @@
+/* web_page_theme.css
+   How the web page around the game looks: its background, and the logo and progress bar
+   while the game loads. Only used in browser builds. Set as Cssfile in game.project, under Html5.
+
+   This is Defold's own light_theme.css (the same in 1.14.1 and 1.14.2) with one addition at the
+   end, which keeps the game from being drawn too large in fullscreen in Brave. */
+
 	.canvas-app-progress {
 		position: absolute;
 		background-color: #d1dbeb;
@@ -88,7 +95,7 @@
 {{/DEFOLD_SPLASH_IMAGE}}
 	}
 
-	/* Added to Defold's light_theme.css (copied from 1.14.1).
+	/* The addition to Defold's theme.
 	   In fullscreen the engine sizes the canvas from screen.width/height. Brave with
 	   Shields on can report these wrongly, so never let the canvas exceed the view.
 	   The engine sets width/height inline with !important; max-* still applies. */

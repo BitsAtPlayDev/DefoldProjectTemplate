@@ -14,6 +14,7 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   - `game_api/`: what a game's scripts call but don't edit. `main` needs these files too.
   - `main/`: what a game never calls or edits. A game sends messages instead (`MAIN_MSG_ID`).
   - `main/debug/`: displays and modules only for developing.
+  - `dev/`: the unit tests and `defold.py`, which aren't part of the game.
   - `util/`: optional helpers that work on their own (`lout`, `inspect`).
 - Log with `lout(...)` rather than `print`.
 - In debug builds `lout` also keeps the last 200 lines in `main/debug/log_buffer.lua`, which
@@ -205,13 +206,13 @@ curl -sS "$G/health"
 Take a screenshot. It prints the PNG's path; add a file name to save a copy there:
 
 ```bash
-python3 tools/defold.py screenshot
+python3 dev/tools/defold.py screenshot
 ```
 
 Close the game when finished, since the bridge lets programs control it:
 
 ```bash
-python3 tools/defold.py stop
+python3 dev/tools/defold.py stop
 ```
 
 Send input (tried: left click, drag, key tap, key hold, mouse wheel). Bridge coordinates
@@ -266,13 +267,13 @@ curl -sS -X PUT "$G/screen?width=360&height=640"
 DefTest 2.9.0 (Telescope). With the editor open:
 
 ```bash
-python3 tools/defold.py test
+python3 dev/tools/defold.py test
 ```
 
-It points `main_collection` in `game.project` at `test/test.collection` for one build and run,
-then puts it back. If a run is interrupted before that, any `tools/defold.py` command repairs
-the line. To add tests, write `test/test_<name>.lua` like `test/test_post_manager.lua`
-and register it in `test/test.script`. Tests suit Lua modules; check scripts, drawing and input
+It points `main_collection` in `game.project` at `dev/test/test.collection` for one build and run,
+then puts it back. If a run is interrupted before that, any `dev/tools/defold.py` command repairs
+the line. To add tests, write `dev/test/test_<name>.lua` like `dev/test/test_post_manager.lua`
+and register it in `dev/test/test.script`. Tests suit Lua modules; check scripts, drawing and input
 by running the game.
 
 ## Desktop bundle
@@ -331,7 +332,7 @@ The command can also open the build in the user's desktop browser (seen by the u
 The editor serves it at `$B/html5/`. Real mouse and
 keyboard input works in Claude's built-in browser (confirmed by the user).
 
-- `tools/defold.py` and the Automation Bridge do not work here (the game logs
+- `dev/tools/defold.py` and the Automation Bridge do not work here (the game logs
   `debug web server is unavailable`). Use the browser for screenshots and input.
 - `print` output goes to the browser console, not the editor console.
 - If the build fails with "unknown luaJIT command or jit.* modules not installed", restart the editor. Its
@@ -356,7 +357,7 @@ keyboard input works in Claude's built-in browser (confirmed by the user).
 
 Known issue: in Brave with Shields on, fullscreen draws the game too large (shifted toward
 the lower right) because the reported screen size is wrong. Turning Shields off for
-localhost fixes it. `web/theme.css` (set as `html5.cssfile`) caps the fullscreen canvas to the
+localhost fixes it. `game/assets/ui/web_page_theme.css` (set as `html5.cssfile`) caps the fullscreen canvas to the
 view to handle this; the user confirmed it fixes fullscreen in Brave.
 
 ## Workflow

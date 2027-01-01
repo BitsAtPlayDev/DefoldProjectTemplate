@@ -4,7 +4,7 @@ embedded_instances {
   id: "test"
   data: "components {\n"
   "  id: \"test\"\n"
-  "  component: \"/test/test.script\"\n"
+  "  component: \"/dev/test/test.script\"\n"
   "}\n"
   ""
 }
