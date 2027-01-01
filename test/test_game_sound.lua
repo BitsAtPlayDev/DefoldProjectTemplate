@@ -1,6 +1,7 @@
 --
 -- test_game_sound.lua
 --
+local game_save = require "util.game_save"
 local game_sound = require "util.game_sound"
 
 return function()
@@ -21,6 +22,7 @@ return function()
 				volume[group] = value
 				gain = volume.master
 			end
+			game_save.clear(game_save.SETTINGS) -- only in memory, because main.script isn't there to save it
 			game_sound.init(msg.url("main:/game_sounds/effects"), msg.url("main:/game_sounds/music"))
 		end)
 

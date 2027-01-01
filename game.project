@@ -45,6 +45,7 @@ dependencies#2 = https://github.com/britzl/deftest/archive/refs/tags/2.9.0.zip
 game_binding = /game/game.input_bindingc
 
 [game]
+save_name = DefoldProjectTemplate
 first_scene = game
 scene_fade_time = 0.15
 paused_music_volume = 0.3

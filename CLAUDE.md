@@ -72,9 +72,19 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   a short fade to the background color, `scene_fade_time` long.
 - Settings a game may want to change go under `[game]` in `game.project`, rather than in the code in
   `main/`. `game.properties` defines them for the editor.
+- Save values with `game_save.set(game_save.PROGRESS, "high_score", 1200)` and read them with
+  `game_save.get(game_save.PROGRESS, "high_score", 0)` (`util/game_save.lua`), from any script. The
+  other section is `SETTINGS`; `game_save.clear(section)` empties one and keeps the other. It saves by
+  itself, at most once a second and when the game closes. In debug builds the saved values and the
+  path are logged at the start. To start fresh on the Mac, delete
+  `~/Library/Application Support/<Save Name>/save`. `save_name` (`game.project`, under Game) must be
+  different for each game.
+- Poki: its SDK copies `localStorage` and `IndexedDB` to the cloud for logged-in players, without any
+  calls, up to 1 MB compressed (https://sdk.poki.com/accounts.html, read 2026-12-31). In a browser our
+  save is in `IndexedDB` (checked), so it should work unchanged. Check that with the real SDK.
 - Each sound component also needs its Group set, to `music` or `effects`, for the buttons in the
-  pause menu that turn them off (`game_sound.set_group_on(game_sound.MUSIC, false)`). The choice
-  isn't saved yet.
+  pause menu that turn them off (`game_sound.set_group_on(game_sound.MUSIC, false)`). The choice is
+  saved.
   Start music with `game_sound.play_music("name")`, not `play_effect`: it replaces the music that is
   playing, carries on through a restart, and goes on during a pause at `paused_music_volume`
   (`game.project`, under Game), while effects stop. `placeholder_music` was generated for this template, so there is
@@ -93,7 +103,8 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
   desktop build or of a visible browser window.
 - `sample_frame_count = 512` in `game.project` shortens the wait before a sound is heard: in a
   browser from about 75 to 43 ms. At 384 and 256 there were gaps in the sound. If a slow device
-  crackles, try 1024. No crackling on the Pixel 7.
+  crackles, try 1024. No crackling on the Pixel 7 when the user plays, also with music. They heard it
+  only while the computer was taking screenshots of the phone over adb.
 - If sound comes late, check the output first. A Bluetooth speaker added about 240 ms, and in a
   browser Defold then also lengthens its own queue. On the Mac's own speaker it was instant.
 - `util/input_device.lua` tracks whether the player is using the keyboard, mouse, touch or a

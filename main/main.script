@@ -26,6 +26,7 @@ lout("main script loaded")
 
 local input_device = require("util.input_device")
 local stick = require("util.stick_presses")
+local game_save = require("util.game_save")
 local game_pause = require("util.game_pause")
 local game_sound = require("util.game_sound")
 
@@ -158,6 +159,7 @@ end
 ------------------------------------------------------------------------------- final
 function final(self)
 	lout("main final")
+	game_save.save() -- what changed in the last second
 	post_mgr.remove_receiver(MAIN_MSG_ID.CHANGE_SCENE)
 	post_mgr.remove_receiver(MAIN_MSG_ID.RESTART_GAME)
 	post_mgr.remove_receiver(MAIN_MSG_ID.TOGGLE_PAUSE)
@@ -214,6 +216,7 @@ function late_update(self, dt)
 	stick.new_frame()
 	game_pause.new_frame()
 	game_sound.set_paused(game_pause.is_paused())
+	game_save.new_frame(socket.gettime())
 
 	-- This must be here, at the end of the frame. See "changing scenes" at the top for why.
 	if self.is_screen_covered then unload_scene(self) end

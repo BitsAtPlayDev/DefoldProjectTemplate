@@ -11,6 +11,7 @@ local test_two_finger_input = require "test.test_two_finger_input"
 local test_input_device = require "test.test_input_device"
 local test_stick_presses = require "test.test_stick_presses"
 local test_game_pause = require "test.test_game_pause"
+local test_game_save = require "test.test_game_save"
 local test_game_sound = require "test.test_game_sound"
 
 ------------------------------------------------------------------------------- init
@@ -25,6 +26,7 @@ function init(self)
 	deftest.add(test_input_device)
 	deftest.add(test_stick_presses)
 	deftest.add(test_game_pause)
+	deftest.add(test_game_save)
 	deftest.add(test_game_sound)
 	deftest.run()
 end

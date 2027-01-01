@@ -11,7 +11,7 @@
 --    game_sound.play_music("theme")  -- in place of any other music; tick Looping on its component
 --    game_sound.stop_music()
 --
---  What the player has turned off, in the pause menu:
+--  What the player has turned off, in the pause menu. It is saved for the next time:
 --
 --    game_sound.set_group_on(game_sound.MUSIC, false)
 --    game_sound.is_group_on(game_sound.MUSIC)
@@ -26,6 +26,8 @@
 --  during the pause does play, so a pause menu can click. Music goes on during a pause, but quieter:
 --  see Paused Music Volume in game.project, under Game.
 --
+local game_save = require("util.game_save")
+
 local M = {}
 
 M.MUSIC = "music"       -- the groups, as set on the sound components
@@ -37,16 +39,10 @@ local effects_object    -- the addresses of the objects that hold the sound comp
 local music_object
 local music             -- the name of the music that is playing
 local played = {}       -- the names played so far, for pausing them; not the music
-local is_off = {}       -- the groups the player has turned off
 local reasons = {}      -- why it is silent; there is sound when this is empty
 local is_paused = false
 local to_check = {}     -- the names asked for in this frame, only in debug builds
 local is_known = {}     -- the addresses that were checked before
-
--- main.script calls this once
-function M.init(effects_url, music_url)
-	effects_object, music_object = effects_url, music_url
-end
 
 local function get_url(object, name)
 	return msg.url(object.socket, object.path, name)
@@ -100,17 +96,23 @@ end
 -- Music that is off still runs, without being heard, so it can be turned on again at any time.
 local function set_volumes()
 	local music_volume = is_paused and PAUSED_MUSIC_VOLUME or 1
-	sound.set_group_gain(M.MUSIC, is_off[M.MUSIC] and 0 or music_volume)
-	sound.set_group_gain(M.EFFECTS, is_off[M.EFFECTS] and 0 or 1)
+	sound.set_group_gain(M.MUSIC, M.is_group_on(M.MUSIC) and music_volume or 0)
+	sound.set_group_gain(M.EFFECTS, M.is_group_on(M.EFFECTS) and 1 or 0)
+end
+
+-- main.script calls this once
+function M.init(effects_url, music_url)
+	effects_object, music_object = effects_url, music_url
+	set_volumes() -- what the player chose last time
 end
 
 function M.set_group_on(group, is_on)
-	is_off[group] = not is_on
+	game_save.set(game_save.SETTINGS, group .. "_on", is_on)
 	set_volumes()
 end
 
 function M.is_group_on(group)
-	return not is_off[group]
+	return game_save.get(game_save.SETTINGS, group .. "_on", true)
 end
 
 function M.is_silent()
