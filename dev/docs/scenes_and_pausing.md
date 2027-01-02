@@ -35,7 +35,7 @@ Read this before changing scenes, pausing, the pause menu or anything in `main/`
   `false`. The game runs again when no reason is left. It works through the proxy, so `update` still
   runs, with `dt` at 0. The game gets no input while paused, so it can miss the release of a key held
   at that moment.
-  In debug builds, `.` runs a paused game for one frame and `/` for 15 (`STEP_FRAMES` in
+  In debug builds, `.` runs a paused game for one frame and `/` for a quarter of a second of game time (`STEP_TIMES` in
   `main.script`); hold the key to repeat. The first press only pauses. Keys held during a step
   reach the game. `main/debug/pause_info.gui_script` shows the reason and the frames stepped at the
   bottom of the screen, also in debug builds only.

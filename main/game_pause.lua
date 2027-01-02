@@ -17,9 +17,13 @@ local M = {}
 local game                -- the object that passes input to the game
 local proxy               -- the collection proxy that runs the current scene
 local reasons = {}        -- why the game is paused; it runs when this is empty
-local frames_left = 0     -- how many more frames to run in this step
+local is_stepping = false -- true until the step has run
 local is_step_new = false -- true until the step starts
+local step_time_left = 0  -- how much more game time to run in this step, in seconds
 local frames_stepped = 0  -- how many frames have run in steps since the pause
+
+-- Adding up frame times leaves tiny rounding errors. Without this, a step could run a frame too many.
+local ROUNDING_ERROR = 0.00001
 
 -- main.script calls this once
 function M.init(game_url)
@@ -59,7 +63,7 @@ function M.set(reason, is_on)
 	local is_paused = M.is_paused()
 	if is_paused == was_paused then return end
 
-	frames_left = 0 -- in case it was stepping
+	is_stepping = false -- in case it was
 	frames_stepped = 0
 	if is_paused then
 		lout("game paused: " .. reason)
@@ -85,25 +89,31 @@ function M.toggle(reason)
 	M.set(reason, not reasons[reason])
 end
 
--- for finding bugs: lets a paused game run for this many frames, then stops it again
-function M.step(frames)
-	if not M.is_paused() or frames_left > 0 then return end
-	frames_left = frames
+-- for finding bugs: lets a paused game run for this many seconds of game time, then stops it again.
+-- It runs whole frames and at least one, so 0 is a single frame. Counting time instead of frames makes
+-- a step equally long at any frame rate.
+function M.step(seconds)
+	if not M.is_paused() or is_stepping then return end
+	is_stepping = true
 	is_step_new = true
+	step_time_left = seconds
 end
 
 -- main.script calls this at the end of every frame. Steps start and stop here, so the game always
--- gets whole frames, input included.
-function M.new_frame()
-	if frames_left == 0 then return end
+-- gets whole frames, input included. dt is how long the frame was.
+function M.new_frame(dt)
+	if not is_stepping then return end
 	if is_step_new then
 		is_step_new = false
 		run_game()
 		return
 	end
-	frames_left = frames_left - 1
+	step_time_left = step_time_left - dt
 	frames_stepped = frames_stepped + 1
-	if frames_left == 0 then stop_game() end
+	if step_time_left < ROUNDING_ERROR then
+		is_stepping = false
+		stop_game()
+	end
 end
 
 return M

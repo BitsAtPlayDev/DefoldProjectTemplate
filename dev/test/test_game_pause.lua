@@ -3,6 +3,8 @@
 --
 local game_pause = require "main.game_pause"
 
+local FRAME = 1 / 60 -- seconds
+
 return function()
 	describe("game_pause", function()
 		local real_post = msg.post
@@ -70,43 +72,61 @@ return function()
 			assert_same({ 0, 1 }, factors)
 		end)
 
-		test("steps for the frames asked, then stops", function()
+		test("steps for a single frame", function()
 			game_pause.set("menu", true)
-			game_pause.step(2)
+			game_pause.step(0)
 			assert_same({ 0 }, factors)
 
-			game_pause.new_frame() -- the end of the frame with the key press
+			game_pause.new_frame(FRAME) -- the end of the frame with the key press
 			assert_same({ 0, 1 }, factors)
-			game_pause.new_frame() -- the game has run one frame
-			assert_same({ 0, 1 }, factors)
-			game_pause.new_frame() -- and two
+			game_pause.new_frame(FRAME) -- the game has run one frame
 			assert_same({ 0, 1, 0 }, factors)
 
-			game_pause.new_frame()
+			game_pause.new_frame(FRAME)
 			assert_same({ 0, 1, 0 }, factors)
 			assert_true(game_pause.is_paused())
 		end)
 
+		test("steps for the same time at any frame rate", function()
+			for rate, frames_expected in pairs({ [30] = 8, [60] = 15, [90] = 23, [144] = 36 }) do
+				game_pause.set("menu", true)
+				game_pause.step(0.25)
+				for _ = 1, 100 do game_pause.new_frame(1 / rate) end
+				local _, frames = game_pause.get_info()
+				assert_equal(frames_expected, frames)
+				game_pause.set("menu", false)
+			end
+		end)
+
+		test("steps for the time asked when the frame rate changes", function()
+			game_pause.set("menu", true)
+			game_pause.step(0.25)
+			game_pause.new_frame(0.1) -- before the step starts, so it doesn't count
+			for _, dt in ipairs({ 0.1, 0.02, 0.1, 0.01, 0.05, 0.1 }) do game_pause.new_frame(dt) end
+			local _, frames = game_pause.get_info()
+			assert_equal(5, frames) -- 0.23 seconds after four frames, 0.28 after five
+		end)
+
 		test("ignores a step while running or already stepping", function()
-			game_pause.step(1)
-			game_pause.new_frame()
+			game_pause.step(0)
+			game_pause.new_frame(FRAME)
 			assert_same({}, factors)
 
 			game_pause.set("menu", true)
-			game_pause.step(1)
-			game_pause.new_frame()
-			game_pause.step(5) -- ignored
-			game_pause.new_frame()
+			game_pause.step(0)
+			game_pause.new_frame(FRAME)
+			game_pause.step(1) -- ignored
+			game_pause.new_frame(FRAME)
 			assert_same({ 0, 1, 0 }, factors)
 		end)
 
 		test("keeps running when resumed during a step", function()
 			game_pause.set("menu", true)
-			game_pause.step(1)
-			game_pause.new_frame()
+			game_pause.step(0)
+			game_pause.new_frame(FRAME)
 			game_pause.set("menu", false)
-			game_pause.new_frame()
-			game_pause.new_frame()
+			game_pause.new_frame(FRAME)
+			game_pause.new_frame(FRAME)
 
 			assert_same({ 0, 1, 1 }, factors)
 		end)
@@ -116,8 +136,8 @@ return function()
 
 			game_pause.set("menu", true)
 			game_pause.set("ad", true)
-			game_pause.step(2)
-			for _ = 1, 5 do game_pause.new_frame() end
+			game_pause.step(2 * FRAME)
+			for _ = 1, 5 do game_pause.new_frame(FRAME) end
 			local reasons, frames = game_pause.get_info()
 			assert_equal("ad, menu", reasons)
 			assert_equal(2, frames)
