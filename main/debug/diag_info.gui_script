@@ -4,6 +4,12 @@
 --  and switches display, as does a two-finger tap at the top left of a touch screen, which
 --  log_view recognizes and sends here as a message. Debug builds only.
 --
+--  "FPS 120.0 (250)" is the real frame rate, and an estimate of what it could be if the game never had to
+--  wait, for the screen for example. The estimate counts only the processor's work, not the graphics chip's,
+--  so it is too high when the graphics chip is what slows a scene down. Otherwise it tends to be too low: with
+--  time to spare the processor seems to slow down, and the work then takes longer. The same scene gave 250
+--  when held at 120, but only 101 when held at 60. So compare scenes only at the same settings.
+--
 lout("diag_info script loaded")
 
 local diag_state = require "main.debug.diag_state"
@@ -28,6 +34,10 @@ local MAX_LINES = 3
 -- memory in use now: the Lua heap in KB, and the whole app as the platform reports it in MB
 local function lua_kb() return collectgarbage("count") end
 local function proc_mb() return profiler.get_memory_usage() / (1024 * 1024) end
+
+-- On these systems os.clock is the processor time the game has used. In a browser and on Windows it is just
+-- the time that has passed, which says nothing about the work, so there is no estimate there.
+local HAS_CPU_TIME = ({ ["Darwin"] = true, ["iPhone OS"] = true, ["Android"] = true, ["Linux"] = true })[sys.get_sys_info().system_name]
 
 -- make the text nodes for the current window size, replacing any made before.
 -- self.lines[1] is the top line: its four black copies, then the white text.
@@ -71,6 +81,11 @@ end
 -- the Lua heap in KB and the whole app in MB, for diag_state
 local function sample_memory() return lua_kb(), proc_mb() end
 
+local function get_fps_text(state)
+	local text = fmt("FPS %.1f", state.fps)
+	return state.possible_fps and text .. fmt(" (%.0f)", state.possible_fps) or text
+end
+
 local function cycle_diag_info(self)
 	local level = diag_state.press(self.diag)
 	profiler.enable_ui(level == diag_state.LEVEL_PROFILER)
@@ -84,6 +99,7 @@ function init(self)
 		average_window = AVERAGE_WINDOW,
 		cycle_window = CYCLE_WINDOW,
 		sample_memory = sample_memory,
+		sample_cpu = HAS_CPU_TIME and os.clock or nil,
 	})
 
 	if IS_DEBUG then
@@ -132,7 +148,7 @@ function update(self, dt)
 
 	local show_memory = d.level == diag_state.LEVEL_MEMORY
 	local show_fps = show_memory or d.level == diag_state.LEVEL_FPS
-	set_line(self, 1, show_fps and fmt("FPS %.1f", d.fps) or "")
+	set_line(self, 1, show_fps and get_fps_text(d) or "")
 	set_line(self, 2, show_memory and fmt("Lua %.0f KB (%+.0f KB/s)", d.lua_kb, d.lua_rate) or "")
 	set_line(self, 3, show_memory and fmt("Mem %.1f MB (%+.2f MB/s)", d.proc_mb, d.proc_rate) or "")
 end

@@ -83,6 +83,46 @@ return function()
 			assert_equal(0.75, state.elapsed)
 		end)
 
+		---------------------------------------------------------------- possible frame rate
+		local function new_state_with_cpu(sample_cpu)
+			return diag_state.new({
+				average_window = 1,
+				cycle_window = 1.5,
+				sample_memory = function() return kb, mb end,
+				sample_cpu = sample_cpu,
+			})
+		end
+
+		test("estimates the frame rate without the waiting", function()
+			local cpu_time = 10
+			state = new_state_with_cpu(function() return cpu_time end)
+			assert_nil(state.possible_fps)
+			cpu_time = 10.5 -- 4 frames used half a second, so 8 would fit in a second
+			run(1, 0.25)
+
+			assert_equal(4, state.fps)
+			assert_equal(8, state.possible_fps)
+
+			cpu_time = 10.75 -- the next window counts only its own work
+			run(1, 0.25)
+			assert_equal(16, state.possible_fps)
+		end)
+
+		test("never estimates less than the real frame rate", function()
+			local cpu_time = 0
+			state = new_state_with_cpu(function() return cpu_time end)
+			cpu_time = 2 -- two threads were busy all the time
+			run(1, 0.25)
+
+			assert_equal(4, state.possible_fps)
+		end)
+
+		test("gives no estimate when the processor time isn't measured", function()
+			run(1, 0.25)
+
+			assert_nil(state.possible_fps)
+		end)
+
 		---------------------------------------------------------------- memory
 		test("works out the memory change per second over the window", function()
 			kb, mb = 220, 53

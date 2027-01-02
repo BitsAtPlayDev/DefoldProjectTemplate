@@ -70,6 +70,15 @@ curl -sS -X PUT "$G/screen?width=360&height=640"
 
 ## Debug displays
 
+- In "FPS 60.0 (185)" the second number estimates the rate without any waiting, from the processor time used
+  (`os.clock`). It isn't shown in a browser or on Windows, where that time can't be read; not tried on Android.
+  Checked with a known amount of work per frame: 4 ms gave 185 and 10 ms gave 95, held at 60. It is too high when the
+  graphics chip is the slow part, and too low for an almost empty scene, because sound and other
+  threads count too. Another scene gave 250 when held at 120 but 101 with vsync on, so compare scenes
+  only at the same settings.
+- Without a limit and with vsync off, a Mac still holds the game at twice the monitor's refresh rate (120 at
+  60 Hz) once its window is in use: the engine waits in Metal's `nextDrawable` for a free picture. Left
+  alone in the background it ran at nearly 500. So benchmark with the time per frame, not the frame rate.
 - In debug builds `lout` also keeps the last 200 lines in `main/debug/log_buffer.lua`, which
   `main/debug/log_view.gui_script` shows on screen (top right). Only `lout` messages appear there.
 - `game.script` outlines the game area in debug builds (script property `show_game_area`, set on the script component in the editor).
