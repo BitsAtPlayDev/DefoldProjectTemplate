@@ -20,8 +20,8 @@ A starting point for Defold projects that work well with an AI coding assistant 
 - **On-screen log** (debug builds): press backslash, or tap with two fingers at the top right of a touch screen, to show the latest `lout` messages in the top right corner. Press again within 1.5 seconds to show only the latest frame's messages, and after a longer pause to turn it off. Scroll with the up and down arrows, or drag with two fingers in the box; a bar along the top or bottom edge means you've reached the oldest or newest message. Checked on macOS, in a desktop browser and on an Android phone; iOS and mobile browsers are untested. It lives in `main/debug/log_view.gui_script`.
 - **Render script globals**: `lout` (logging), `inspect`, `fmt`, `ffmt`, `IS_EDITOR` and `IS_DEBUG`.
 - **HTML5 settings**: fit scaling, no branding or fullscreen button, and a stylesheet that keeps the fullscreen canvas inside the view.
-- **Desktop bundle**: Project > Bundle in the editor builds a standalone app. The window opens centered and is brought to the front at startup. Checked on macOS with debug and release builds; Windows and Linux are untested. `CLAUDE.md` has the command an AI assistant can use to build one.
-- **`CLAUDE.md`**: the project's conventions and the commands for compiling, running, screenshots, tests, HTML5 builds and desktop bundles, so an AI assistant can work in the project without being told each time.
+- **Desktop bundle**: Project > Bundle in the editor builds a standalone app. The window opens centered and is brought to the front at startup. Checked on macOS with debug and release builds; Windows and Linux are untested. `dev/docs/builds.md` has the command an AI assistant can use to build one.
+- **`CLAUDE.md`**: the project's conventions and the commands for compiling, running, screenshots and tests, so an AI assistant can work in the project without being told each time. It says when to read the files in `dev/docs/`, which have the details on scenes, input, sound, Poki, testing and builds.
 
 ## After copying
 
@@ -44,5 +44,6 @@ The window size comes from `[defos]` in `game.project`, so keep it equal to `[di
 | `game/` | The game itself, the render script, input bindings and message IDs. In `assets/ui/` are the pause menu and the look of the web page around the game (`web_page_theme.css`), for you to change. |
 | `game_api/` | What your game's scripts call but don't edit: messages (`post_manager`), sound, saving, input devices and stick presses. |
 | `util/` | Optional helpers that work on their own: `lout` and `inspect`. |
+| `dev/docs/` | Details for an AI assistant (or you) on each part of the template. |
 | `dev/test/` | Unit tests and the collection that runs them. |
 | `dev/tools/` | `defold.py`, the helper script. |
