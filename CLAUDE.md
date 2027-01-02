@@ -163,9 +163,13 @@ Created from DefoldProjectTemplate. Verified with engine 1.14.2 on macOS.
 - On desktop, the DefOS extension (2.8.7) sizes and centers the window from `[defos]`
   `view_width` and `view_height` in `game.project`, before the window is shown. Keep them equal
   to the `[display]` size.
-- To open the window elsewhere during development, add `--config=defos.view_x=0` and
-  `--config=defos.view_y=60` (one per line) to the editor's Engine Arguments preference. Don't put
-  them in `game.project`, where they would apply to every build.
+- Before the first run in a new project, and after changing the window size or the monitor, run
+  `python3 dev/tools/defold.py place_window` (macOS, editor open). Runs from the editor then open at the
+  right edge of the main screen, centered vertically, where the user can see them; without it
+  the window opens in the center, behind their other windows. It writes `--config=defos.view_x` and
+  `view_y` to the editor's Engine Arguments preference, which each project keeps in `.editor_settings`
+  (not committed). Bundles don't use it and open centered. Don't put the position in `game.project`,
+  where it would apply to every build.
 
 ## Compile and run through the editor
 

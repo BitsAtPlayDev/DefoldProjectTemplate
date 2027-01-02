@@ -4,13 +4,16 @@
 Usage: python3 dev/tools/defold.py stop
        python3 dev/tools/defold.py screenshot [output.png]
        python3 dev/tools/defold.py test
+       python3 dev/tools/defold.py place_window
 """
 
+import configparser
 import json
 import pathlib
 import re
 import shutil
 import signal
+import subprocess
 import sys
 import time
 import urllib.error
@@ -20,6 +23,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 # game.project lines for the real game and for the tests
 MAIN_LINE = b"main_collection = /main/main.collectionc"
 TEST_LINE = b"main_collection = /dev/test/test.collectionc"
+# heights on macOS, for placing the game window
+TITLE_BAR = 32
+MENU_BAR = 31
 
 
 def fetch(url, data=None, headers={}, timeout=5):
@@ -143,6 +149,47 @@ def test():
     print("Tests passed.")
 
 
+def main_screen_size():
+    """Width and height of the main screen, in the units DefOS uses (macOS only)."""
+    if sys.platform != "darwin":
+        sys.exit("place_window only works on macOS so far.")
+    script = ('ObjC.import("AppKit"); const size = $.NSScreen.screens.js[0].frame.size;'
+              'size.width + " " + size.height')
+    result = subprocess.run(["osascript", "-l", "JavaScript", "-e", script],
+                            capture_output=True, text=True, check=True)
+    width, height = result.stdout.split()
+    return int(float(width)), int(float(height))
+
+
+def place_window():
+    """Make editor runs open the game at the right edge of the main screen, centered vertically.
+
+    Writes the position to this project's Engine Arguments in the editor's preferences. Bundles
+    don't use those, so they still open centered.
+    """
+    project = configparser.ConfigParser(interpolation=None)
+    project.read(ROOT / "game.project", encoding="utf-8")
+    width = project.getint("defos", "view_width")
+    height = project.getint("defos", "view_height")
+    screen_width, screen_height = main_screen_size()
+    # DefOS places the game view, which is the window without its title bar
+    x = max(0, screen_width - width)
+    y = max(MENU_BAR + TITLE_BAR, (screen_height - height + TITLE_BAR) // 2)
+    try:
+        port = (ROOT / ".internal" / "editor.port").read_text().strip()
+        preference = f"http://127.0.0.1:{port}/prefs/run/engine-arguments"
+        arguments = json.loads(fetch(preference)) or ""
+        # keep any other arguments
+        lines = [line for line in arguments.splitlines()
+                 if not re.match(r"\s*--config=defos\.view_[xy]=", line)]
+        lines += [f"--config=defos.view_x={x}", f"--config=defos.view_y={y}"]
+        fetch(preference, data=json.dumps("\n".join(lines)).encode(),
+              headers={"Content-Type": "application/json"})
+    except (urllib.error.URLError, OSError) as error:
+        sys.exit(f"Cannot set the editor's Engine Arguments. Is it open with this project? ({error})")
+    print(f"The game window will open at {x}, {y} when run from the editor.")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     repair_project()
@@ -152,5 +199,7 @@ if __name__ == "__main__":
         screenshot(*args[1:])
     elif args == ["test"]:
         test()
+    elif args == ["place_window"]:
+        place_window()
     else:
         sys.exit(__doc__)
