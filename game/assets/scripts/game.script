@@ -35,6 +35,9 @@ function init(self)
 
 	-- Only shows that music works. Replace it with your own, or remove it, when you start on your game.
 	game_sound.play_music("placeholder_music")
+
+	-- Only shows that animation works: one turn clockwise every 4 seconds. Remove it when you start on your game.
+	go.animate("/logo", "euler.z", go.PLAYBACK_LOOP_FORWARD, -360, go.EASING_LINEAR, 4)
 end
 
 ------------------------------------------------------------------------------- final
